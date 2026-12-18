@@ -1,11 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { PLANET_TYPES, Planet, PlanetType } from '../../core/models/planet.model';
 import { Galaxy } from '../../core/services/galaxy';
 import { PlanetDetail } from './planet-detail/planet-detail';
 import { PlanetList } from './planet-list/planet-list';
 
 @Component({
-  imports: [PlanetDetail, PlanetList],
+  imports: [PlanetDetail, PlanetList, RouterLink],
   selector: 'app-planets',
   templateUrl: './planets.html',
 })

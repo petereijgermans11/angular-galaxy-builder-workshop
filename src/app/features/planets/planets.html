@@ -30,5 +30,6 @@
 
   @if (selectedPlanet(); as planet) {
     <app-planet-detail [planet]="planet" (remove)="onPlanetRemoved(planet)" />
+    <p><a [routerLink]="['/planets', planet.id]">Open {{ planet.name }} on its own page →</a></p>
   }
 }
