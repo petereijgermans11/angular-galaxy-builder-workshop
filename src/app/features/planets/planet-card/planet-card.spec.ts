@@ -1,8 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Planet } from '../../../core/models/planet.model';
 import { PlanetCard } from './planet-card';
 
 describe('PlanetCard', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+
   it('should show the planet it receives', async () => {
     const planet: Planet = { id: 1, name: 'Hoth', type: 'Ice', climate: 'Frozen', resources: 10, hasLife: false };
     const fixture = TestBed.createComponent(PlanetCard);

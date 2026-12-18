@@ -13,6 +13,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/planets/planets').then((m) => m.Planets),
   },
   {
+    path: 'planets/:id',
+    title: 'Planet',
+    loadComponent: () =>
+      import('./features/planets/planet-page/planet-page').then((m) => m.PlanetPage),
+  },
+  {
     path: 'create',
     title: 'Create planet',
     loadComponent: () =>

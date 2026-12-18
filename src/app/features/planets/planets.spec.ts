@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Planets } from './planets';
 
 describe('Planets', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+
   it('should render a card for every planet', async () => {
     const fixture = TestBed.createComponent(Planets);
     await fixture.whenStable();
