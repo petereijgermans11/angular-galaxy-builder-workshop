@@ -37,6 +37,27 @@ describe('App', () => {
     expect(values()).toEqual(['3', '215', '0']);
   });
 
+  it('should filter planets by search term and type', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const cards = () => element.querySelectorAll('.planet-card').length;
+
+    const search = element.querySelector<HTMLInputElement>('.toolbar input')!;
+    search.value = 'mar';
+    search.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(cards()).toBe(1);
+
+    search.value = '';
+    search.dispatchEvent(new Event('input'));
+    const select = element.querySelector<HTMLSelectElement>('.toolbar select')!;
+    select.value = 'Ice';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(cards()).toBe(1);
+  });
+
   it('should show details of the selected planet', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
@@ -53,7 +74,7 @@ describe('App', () => {
       const fixture = TestBed.createComponent(App);
       fixture.detectChanges();
       const element = fixture.nativeElement as HTMLElement;
-      element.querySelector<HTMLButtonElement>('main > button')?.click();
+      element.querySelector<HTMLButtonElement>('.toolbar button')?.click();
       vi.advanceTimersByTime(1500);
       fixture.detectChanges();
       expect(element.querySelectorAll('.planet-card').length).toBe(5);

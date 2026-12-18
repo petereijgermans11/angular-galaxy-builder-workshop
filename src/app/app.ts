@@ -1,5 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
-import { PLANET_EMOJI, Planet } from './core/models/planet.model';
+import { PLANET_EMOJI, PLANET_TYPES, Planet, PlanetType } from './core/models/planet.model';
 import { randomPlanet } from './core/planet-generator';
 
 @Component({
@@ -9,6 +9,7 @@ import { randomPlanet } from './core/planet-generator';
 export class App {
   protected title = 'Galaxy Builder';
   protected emoji = PLANET_EMOJI;
+  protected planetTypes = PLANET_TYPES;
 
   protected planets = signal<Planet[]>([
     { id: 1, name: 'Earth', type: 'Terrestrial', climate: 'Temperate', resources: 100, hasLife: true },
@@ -23,6 +24,25 @@ export class App {
     this.planets().reduce((total, planet) => total + planet.resources, 0),
   );
   protected livingWorlds = computed(() => this.planets().filter((planet) => planet.hasLife).length);
+
+  protected searchTerm = signal('');
+  protected typeFilter = signal<PlanetType | 'All'>('All');
+
+  protected filteredPlanets = computed(() => {
+    const term = this.searchTerm().trim().toLowerCase();
+    const type = this.typeFilter();
+    return this.planets()
+      .filter((planet) => type === 'All' || planet.type === type)
+      .filter((planet) => planet.name.toLowerCase().includes(term));
+  });
+
+  protected onSearch(event: Event): void {
+    this.searchTerm.set((event.target as HTMLInputElement).value);
+  }
+
+  protected onTypeChange(event: Event): void {
+    this.typeFilter.set((event.target as HTMLSelectElement).value as PlanetType | 'All');
+  }
 
   protected removePlanet(id: number): void {
     this.planets.update((planets) => planets.filter((planet) => planet.id !== id));
