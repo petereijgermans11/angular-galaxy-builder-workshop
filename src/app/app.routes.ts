@@ -12,5 +12,11 @@ export const routes: Routes = [
     title: 'Planet Explorer',
     loadComponent: () => import('./features/planets/planets').then((m) => m.Planets),
   },
+  {
+    path: 'create',
+    title: 'Create planet',
+    loadComponent: () =>
+      import('./features/planet-creator/planet-creator').then((m) => m.PlanetCreator),
+  },
   { path: '**', redirectTo: 'dashboard' },
 ];
