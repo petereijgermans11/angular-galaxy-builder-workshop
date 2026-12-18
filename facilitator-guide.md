@@ -25,13 +25,14 @@ Facilitator guide
 | 15:45 | Own work | `exercises/extra`. Walk around; pair up. |
 | 16:30 | Demos | 2 minutes per volunteer. |
 
-Steps 16–21 are the second half day / self-study. Timings per step are in `slides/build/steps.py`.
+Steps 16–24 are the second half day / self-study. Timings per step are in `slides/build/steps.py`.
 
 ## Live-code moments
  - Step 11: the bug, then the fix.
  - Step 18: build Signal Forms next to the Reactive version of step 17 (`git diff step-17 step-18`).
  - Step 19: explain why the service survives navigation (step 20).
  - Step 21: `timer` → `map` → `finalize`; explain "state = signal, events over time = RxJS".
+ - Step 22–24 are short: custom validator, `:id` in the URL, and optional `httpResource` (step 24 can be skipped).
 
 ## Pitfalls
  - Forgetting `()` when reading a signal.
@@ -41,7 +42,7 @@ Steps 16–21 are the second half day / self-study. Timings per step are in `sli
  - Participants falling behind: `./scripts/use-solution.sh NN` (their work is backed up).
 
 ## Tags
-`step-01 … step-21` and `final` contain the solutions: `git checkout step-07`.
+`step-01 … step-24` and `final` contain the solutions: `git checkout step-07`.
 `advanced-*` tags keep the older signals-first track (see `solutions-advanced/`).
 
 ## Validation

@@ -12,7 +12,7 @@ hit a real bug that they solve.
 Every assignment has three levels: **Follow along** → **Try it yourself** → **Challenge**,
 and its own slide deck (`slides/`) showing *how* to implement it and *why*.
 
-## The 21 steps
+## The 24 steps
 
 | # | Step | New concept |
 | --- | --- | --- |
@@ -37,6 +37,9 @@ and its own slide deck (`slides/`) showing *how* to implement it and *why*.
 | 19 | A service | `@Service()`, `inject()` |
 | 20 | Routing | Lazy routes, `RouterLink` |
 | 21 | RxJS discovery | `timer`, `pipe`, `takeUntilDestroyed` |
+| 22 | A custom validator | `validate()` |
+| 23 | Route parameters | `:id`, `withComponentInputBinding()` |
+| 24 | HTTP *(optional)* | `httpResource` |
 
 HTTP, the in-memory API, route params and AI are *not* in the guided path; see
 `exercises/extra` and `solutions-advanced/`.
@@ -56,11 +59,11 @@ HTTP, the in-memory API, route params and AI are *not* in the guided path; see
 | 15:45 | **Own assignments** (extensions + help) | `exercises/extra` |
 | 16:30 | Demos & wrap-up | |
 
-Steps 16 – 21 (containers, forms, service, routing, RxJS) are the **second half day** or self-study.
+Steps 16 – 24 (containers, forms, service, routing, RxJS, validator, route params, HTTP) are the **second half day** or self-study.
 
 ### Full day
 
-Steps 1 – 21 in order, about 6 hours of guided work plus breaks.
+Steps 1 – 24 in order (24 is optional), about 7 hours of guided work plus breaks.
 
 ## Getting started
 
@@ -77,7 +80,7 @@ You need Node.js 22+ and an editor (WebStorm / VS Code).
 ```
 exercises/            assignment.md per step (Follow along / Try it yourself / Challenge)
 slides/               one PPTX per step + 00 - galaxy-builder-complete.pptx
-solutions/            a complete, working src/app for every step (01 – 21)
+solutions/            a complete, working src/app for every step (01 – 24)
 solutions-advanced/   the older, signals-first track incl. HttpClient + detail route
 exercises-advanced/   assignments for that advanced track
 scripts/              use-solution.sh
@@ -91,7 +94,7 @@ Stuck, or behind? Jump to a solution:
 ./scripts/use-solution.sh final   # the finished app
 ```
 
-Your own work is moved to `src/app.backup-<timestamp>`. Git tags `step-01 … step-21` and `final`
+Your own work is moved to `src/app.backup-<timestamp>`. Git tags `step-01 … step-24` and `final`
 contain the same solutions (`git checkout step-06`).
 
 ## Slides

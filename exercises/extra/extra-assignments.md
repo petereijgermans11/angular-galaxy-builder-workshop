@@ -3,7 +3,7 @@ Extra assignments
 
 For participants who are done early, or as homework. None of this is part of the guided programme.
 
-## Level 22 - Your own extensions
+## Your own extensions
 
 Pick one and build it on top of the finished app (`./scripts/use-solution.sh final`).
 
@@ -15,10 +15,9 @@ Pick one and build it on top of the finished app (`./scripts/use-solution.sh fin
 6. **Planet explosion** 💥 with a CSS animation before removal.
 7. **Alien races** with their own traits.
 
-## HTTP (optional)
+## More HTTP
 
-HTTP is not part of the guided programme. A complete version with `HttpClient` and an in-memory API
-(including a planet detail route with route params) lives in `solutions-advanced/` and
+HTTP with `httpResource` is the optional step 24. A fuller version (`HttpClient` + in-memory API) lives in `solutions-advanced/` and
 `exercises-advanced/` (assignments 13 and 14).
 
 ## AI idea (optional)

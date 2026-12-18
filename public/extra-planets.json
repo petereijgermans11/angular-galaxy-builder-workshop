@@ -1,0 +1,5 @@
+[
+  { "name": "Kepler-22b", "type": "Terrestrial", "climate": "Oceanic", "resources": 80, "hasLife": true },
+  { "name": "Hoth", "type": "Ice", "climate": "Frozen", "resources": 40, "hasLife": false },
+  { "name": "Arrakis", "type": "Desert", "climate": "Scorching", "resources": 95, "hasLife": false }
+]

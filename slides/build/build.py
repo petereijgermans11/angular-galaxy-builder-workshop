@@ -167,7 +167,7 @@ def intro_deck(prs):
         text(s, name, 0.6, y, 4, 0.6, 26, CYAN, bold=True)
         text(s, desc, 4.8, y + 0.05, 8, 0.8, 20, WHITE)
         y += 1.3
-    s = base(prs, "Roadmap", "21 small steps")
+    s = base(prs, "Roadmap", f"{len(STEPS)} small steps")
     rows = [f"{st['n']:>2}. {st['title']}" for st in STEPS]
     half = (len(rows) + 1) // 2
     bullets(s, rows[:half], 0.6, 1.8, 6, 16)

@@ -1,0 +1,93 @@
+# Assignment 24: HTTP with httpResource (optional)
+
+**Concept:** `provideHttpClient`, `httpResource` · **Time:** 15 min
+
+**Goal:** Load planets from a JSON file over HTTP.
+
+## Why
+
+Real apps get data from a server. `httpResource` turns a request into signals (`isLoading`, `error`, `value`), so it fits the rest of your signal-based app.
+
+## Level 1 - Follow along
+
+1. Add `provideHttpClient()` to `app.config.ts`.
+2. Put `extra-planets.json` in the `public/` folder.
+3. `found = httpResource<NewPlanet[]>(() => 'extra-planets.json')`.
+4. Template: `found.isLoading()`, `found.error()`, `found.value()`.
+5. Add a route `/import` and a nav link.
+
+Code (added or changed lines are what matters):
+
+`features/import/import.ts`
+
+```ts
+import { httpResource } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { NewPlanet, PLANET_EMOJI } from '../../core/models/planet.model';
+import { Galaxy } from '../../core/services/galaxy';
+
+@Component({
+  selector: 'app-import',
+  templateUrl: './import.html',
+})
+export class Import {
+  private galaxy = inject(Galaxy);
+
+  protected emoji = PLANET_EMOJI;
+  protected imported = signal(false);
+
+  // One line = request + loading + error + value, all as signals.
+  protected found = httpResource<NewPlanet[]>(() => 'extra-planets.json');
+
+  protected addAll(): void {
+    this.found.value()?.forEach((planet) => this.galaxy.addPlanet(planet));
+    this.imported.set(true);
+  }
+}
+```
+
+`features/import/import.html`
+
+```html
+<h2>Import planets 📡</h2>
+<p class="muted">Planets found by a telescope, loaded over HTTP from a JSON file.</p>
+
+@if (found.isLoading()) {
+  <p class="muted">Loading... 📡</p>
+} @else if (found.error()) {
+  <p class="error">Could not load the planets.</p>
+} @else {
+  <ul class="planet-list">
+    @for (planet of found.value(); track planet.name) {
+      <li>
+        <span>{{ emoji[planet.type] }} {{ planet.name }}</span>
+        <span class="muted">{{ planet.type }} · {{ planet.resources }} resources</span>
+      </li>
+    }
+  </ul>
+  <button (click)="addAll()" [disabled]="imported()">
+    {{ imported() ? 'Added!' : 'Add all to my galaxy' }}
+  </button>
+}
+```
+
+## Level 2 - Try it yourself
+
+Add a fourth planet to the JSON file.
+
+## Level 3 - Challenge
+
+Compare with `HttpClient` + `toSignal()`. When would you pick which?
+
+## Common mistakes
+
+- Forgetting `provideHttpClient()`.
+- Wrong file path - it is served from the root, not from `src/`.
+
+## Stuck?
+
+```bash
+./scripts/use-solution.sh 24
+```
+
+Reference solution: `solutions/24 - http resource/`. Slides: `slides/24 - http resource.pptx`.
