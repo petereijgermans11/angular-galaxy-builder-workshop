@@ -1,0 +1,30 @@
+<h2>Your planets</h2>
+
+<div class="toolbar">
+  <input placeholder="Search planets..." (input)="onSearch($event)" />
+  <select (change)="onTypeChange($event)">
+    <option value="All">All types</option>
+    @for (type of planetTypes; track type) {
+      <option [value]="type">{{ emoji[type] }} {{ type }}</option>
+    }
+  </select>
+</div>
+<p class="muted">Showing {{ filteredPlanets().length }} of {{ planetCount() }} planets</p>
+
+<div class="planet-grid">
+  @for (planet of filteredPlanets(); track planet.id) {
+    <app-planet-card
+      [planet]="planet"
+      (selected)="selectPlanet($event)"
+      (removed)="removePlanet($event.id)"
+    />
+  } @empty {
+    <p class="muted">No planets match your search.</p>
+  }
+</div>
+
+@if (selectedPlanet(); as planet) {
+  <div style="margin-top: 24px">
+    <app-planet-detail [planet]="planet" />
+  </div>
+}

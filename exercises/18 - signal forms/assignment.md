@@ -1,0 +1,143 @@
+# Assignment 18: Signal Forms - the modern way
+
+**Concept:** `form()`, `[formField]`, schema validators · **Time:** 25 min
+
+**Goal:** Rebuild the same form with Signal Forms.
+
+## Why
+
+The model is just a signal; the form is a view on it. No `FormGroup` classes, validation is a schema, and everything (value, errors, touched) is a signal - it fits the rest of your app.
+
+## Level 1 - Follow along
+
+1. Create a `model = signal({...})`.
+2. `planetForm = form(model, schema, { submission: { action } })`.
+3. Schema: `required(path.name, {message})`, `minLength`, `min`, `max`.
+4. Template: `<form [formRoot]="planetForm">` and `<input [formField]="planetForm.name">`.
+5. Errors: `planetForm.name().errors()` and `.touched()`.
+6. Compare with step 17 side by side.
+
+Code (added or changed lines are what matters):
+
+`features/planet-creator/planet-creator.ts`
+
+```ts
+import { Component, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, max, min, minLength, required } from '@angular/forms/signals';
+import { NewPlanet, PLANET_TYPES } from '../../core/models/planet.model';
+
+const emptyPlanet = (): NewPlanet => ({
+  name: '',
+  type: 'Terrestrial',
+  climate: 'Temperate',
+  resources: 50,
+  hasLife: false,
+});
+
+@Component({
+  imports: [FormField, FormRoot],
+  selector: 'app-planet-creator',
+  templateUrl: './planet-creator.html',
+})
+export class PlanetCreator {
+  readonly created = output<NewPlanet>();
+
+  protected planetTypes = PLANET_TYPES;
+  protected createdPlanet = signal<string | undefined>(undefined);
+
+  // The model is just a signal. The form wraps it.
+  protected model = signal<NewPlanet>(emptyPlanet());
+
+  protected planetForm = form(
+    this.model,
+    (path) => {
+      required(path.name, { message: 'A planet needs a name!' });
+      minLength(path.name, 3, { message: 'The name needs at least 3 characters.' });
+      required(path.climate, { message: 'Describe the climate.' });
+      min(path.resources, 1, { message: 'Resources must be at least 1.' });
+      max(path.resources, 100, { message: 'Resources can be at most 100.' });
+    },
+    {
+      submission: {
+        action: async () => {
+          const planet = this.model();
+          this.created.emit(planet);
+          this.createdPlanet.set(planet.name);
+          this.planetForm().reset(emptyPlanet());
+        },
+      },
+    },
+  );
+}
+```
+
+`features/planet-creator/planet-creator.html`
+
+```html
+<h2>Create your own planet 🌍</h2>
+
+<form class="panel" [formRoot]="planetForm">
+  <label for="name">Planet name</label>
+  <input id="name" [formField]="planetForm.name" />
+  @if (planetForm.name().touched()) {
+    @for (error of planetForm.name().errors(); track error.kind) {
+      <p class="error">{{ error.message }}</p>
+    }
+  }
+
+  <label for="type">Planet type</label>
+  <select id="type" [formField]="planetForm.type">
+    @for (type of planetTypes; track type) {
+      <option [value]="type">{{ type }}</option>
+    }
+  </select>
+
+  <label for="climate">Climate</label>
+  <input id="climate" [formField]="planetForm.climate" />
+  @if (planetForm.climate().touched()) {
+    @for (error of planetForm.climate().errors(); track error.kind) {
+      <p class="error">{{ error.message }}</p>
+    }
+  }
+
+  <label for="resources">Resources (1 - 100)</label>
+  <input id="resources" type="number" [formField]="planetForm.resources" />
+  @if (planetForm.resources().touched()) {
+    @for (error of planetForm.resources().errors(); track error.kind) {
+      <p class="error">{{ error.message }}</p>
+    }
+  }
+
+  <label>
+    <input type="checkbox" [formField]="planetForm.hasLife" />
+    This planet has life 👽
+  </label>
+
+  <button type="submit">Create planet 🚀</button>
+
+  @if (createdPlanet(); as name) {
+    <p class="success">Planet {{ name }} was added to your universe!</p>
+  }
+</form>
+```
+
+## Level 2 - Try it yourself
+
+Add a `climate` field to model, schema and template.
+
+## Level 3 - Challenge
+
+Add a custom rule: the name may not be 'Pluto'.
+
+## Common mistakes
+
+- Forgetting `[formRoot]` so submit reloads the page.
+- Importing from `@angular/forms` instead of `@angular/forms/signals`.
+
+## Stuck?
+
+```bash
+./scripts/use-solution.sh 18
+```
+
+Reference solution: `solutions/18 - signal forms/`. Slides: `slides/18 - signal forms.pptx`.

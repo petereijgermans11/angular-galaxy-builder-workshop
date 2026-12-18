@@ -259,3 +259,13 @@ form button {
     transform: rotate(360deg);
   }
 }
+
+.planet-card.life {
+  border-color: var(--success);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}

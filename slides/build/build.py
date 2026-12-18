@@ -1,0 +1,194 @@
+"""Generates exercises/NN - name/assignment.md and slides/NN - name.pptx (+ combined deck)."""
+import re
+from pathlib import Path
+
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.text import PP_ALIGN
+from pptx.util import Inches, Pt
+
+from steps import INTRO, STEPS
+
+ROOT = Path(__file__).resolve().parents[2]
+BG, PURPLE, CYAN = RGBColor(0x08, 0x0D, 0x1E), RGBColor(0x8B, 0x5C, 0xF6), RGBColor(0x22, 0xD3, 0xEE)
+WHITE, MUTED, GREEN, PANEL = RGBColor(0xF1, 0xF5, 0xF9), RGBColor(0x94, 0xA3, 0xB8), RGBColor(0x4A, 0xDE, 0x80), RGBColor(0x14, 0x1B, 0x38)
+MAX_CODE_LINES = 20
+
+
+def sol_dir(n):
+    return next(ROOT.glob(f"solutions/{n:02d} - *")) / "app"
+
+
+def read(n, rel):
+    p = sol_dir(n) / rel if n >= 1 else None
+    return p.read_text().splitlines() if p and p.exists() else None
+
+
+def code_window(n, rel, limit=MAX_CODE_LINES):
+    """Return list of (line, is_new) limited to the changed region."""
+    now = read(n, rel) or []
+    before = set(read(n - 1, rel) or []) if n > 1 else set()
+    flags = [(l, l.strip() != "" and l not in before) for l in now]
+    if not before:
+        flags = [(l, True) for l, _ in flags]
+    if len(flags) <= limit:
+        return flags
+    keep = set()
+    for i, (_, new) in enumerate(flags):
+        if new:
+            keep.update({i - 1, i, i + 1})
+    out, last = [], -1
+    for i in sorted(k for k in keep if 0 <= k < len(flags)):
+        if last >= 0 and i != last + 1:
+            out.append(("  // ...", False))
+        out.append(flags[i])
+        last = i
+    return out[:limit * 3]
+
+
+# ---------------- markdown ----------------
+def md_for(step):
+    n = step["n"]
+    folder = f"{n:02d} - {step['name']}"
+    out = [f"# Assignment {n}: {step['title']}", "",
+           f"**Concept:** {step['concept']} · **Time:** {step['minutes']} min", "",
+           f"**Goal:** {step['goal']}", "", "## Why", "", step["why"], "",
+           "## Level 1 - Follow along", ""]
+    out += [f"{i}. {s}" for i, s in enumerate(step["follow"], 1)]
+    out += ["", "Code (added or changed lines are what matters):", ""]
+    for rel in step["files"]:
+        lang = "ts" if rel.endswith(".ts") else "html"
+        win = code_window(n, rel, 90)
+        out += [f"`{rel}`", "", f"```{lang}"] + [l for l, _ in win] + ["```", ""]
+    out += ["## Level 2 - Try it yourself", "", step["try_"], "",
+            "## Level 3 - Challenge", "", step["challenge"], "",
+            "## Common mistakes", ""]
+    out += [f"- {m}" for m in step["mistakes"]]
+    out += ["", "## Stuck?", "",
+            f"```bash\n./scripts/use-solution.sh {n:02d}\n```", "",
+            f"Reference solution: `solutions/{folder}/`. Slides: `slides/{folder}.pptx`.", ""]
+    return "\n".join(out), folder
+
+
+# ---------------- pptx ----------------
+def new_prs():
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+    return prs
+
+
+def base(prs, kicker, title, notes=None):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    s.background.fill.solid()
+    s.background.fill.fore_color.rgb = BG
+    bar = s.shapes.add_shape(1, 0, 0, Inches(0.18), prs.slide_height)
+    bar.fill.solid(); bar.fill.fore_color.rgb = PURPLE; bar.line.fill.background()
+    text(s, kicker.upper(), 0.6, 0.35, 12, 0.4, 14, CYAN, bold=True)
+    text(s, title, 0.6, 0.75, 12, 0.9, 34, WHITE, bold=True)
+    if notes:
+        s.notes_slide.notes_text_frame.text = notes
+    return s
+
+
+def text(s, t, x, y, w, h, size, color=WHITE, bold=False, font=None):
+    tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = tb.text_frame; tf.word_wrap = True
+    p = tf.paragraphs[0]
+    r = p.add_run(); r.text = t
+    r.font.size, r.font.bold, r.font.color.rgb = Pt(size), bold, color
+    if font: r.font.name = font
+    return tb
+
+
+def bullets(s, items, x, y, w, size=20, color=WHITE, numbered=False):
+    tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(5))
+    tf = tb.text_frame; tf.word_wrap = True
+    for i, it in enumerate(items):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(10)
+        prefix = f"{i + 1}.  " if numbered else "•  "
+        for j, part in enumerate(re.split(r"(`[^`]+`)", prefix + it)):
+            if not part: continue
+            r = p.add_run()
+            code = part.startswith("`")
+            r.text = part.strip("`") if code else part
+            r.font.size = Pt(size - 2 if code else size)
+            r.font.color.rgb = CYAN if code else color
+            if code: r.font.name = "Courier New"
+    return tb
+
+
+def code_slide(prs, step, rel, notes):
+    win = code_window(step["n"], rel)
+    s = base(prs, f"Step {step['n']} · code", rel, notes)
+    panel = s.shapes.add_shape(1, Inches(0.6), Inches(1.7), Inches(12.1), Inches(5.3))
+    panel.fill.solid(); panel.fill.fore_color.rgb = PANEL; panel.line.fill.background()
+    tb = s.shapes.add_textbox(Inches(0.8), Inches(1.8), Inches(11.7), Inches(5.1))
+    tf = tb.text_frame; tf.word_wrap = False
+    for i, (line, new) in enumerate(win[:MAX_CODE_LINES + 4]):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        r = p.add_run(); r.text = line[:105] or " "
+        r.font.name, r.font.size = "Courier New", Pt(13)
+        r.font.color.rgb = GREEN if new else MUTED
+    text(s, "green = new in this step", 9.6, 7.05, 3.2, 0.3, 11, MUTED)
+
+
+def add_step(prs, step):
+    n = step["n"]
+    s = base(prs, f"Step {n} · {step['minutes']} min · {step['concept']}", step["title"],
+             f"WHY: {step['why']}")
+    text(s, "Goal", 0.6, 2.0, 5, 0.4, 16, CYAN, bold=True)
+    text(s, step["goal"], 0.6, 2.4, 12, 1.0, 26, WHITE)
+    text(s, "Why do we do this?", 0.6, 3.9, 5, 0.4, 16, CYAN, bold=True)
+    text(s, step["why"], 0.6, 4.3, 12, 2.4, 20, MUTED)
+
+    s = base(prs, f"Step {n} · level 1", "Follow along", f"Walk through slowly. WHY: {step['why']}")
+    bullets(s, step["follow"], 0.6, 1.9, 12, 22, numbered=True)
+
+    for rel in step["files"]:
+        code_slide(prs, step, rel, f"Type this live. Explain why before you type. {step['why']}")
+
+    s = base(prs, f"Step {n} · level 2", "Try it yourself", "Give participants 3-5 minutes. Walk around.")
+    text(s, step["try_"].replace("`", ""), 0.6, 2.2, 12, 3, 28, WHITE)
+    s = base(prs, f"Step {n} · level 3", "Challenge", "For fast finishers. Do not wait for everyone.")
+    text(s, step["challenge"].replace("`", ""), 0.6, 2.2, 12, 3, 28, WHITE)
+
+    s = base(prs, f"Step {n} · watch out", "Common mistakes & fallback")
+    bullets(s, step["mistakes"], 0.6, 1.9, 12, 22)
+    text(s, f"Stuck?  ./scripts/use-solution.sh {n:02d}", 0.6, 5.8, 12, 0.6, 24, CYAN, font="Courier New")
+
+
+def intro_deck(prs):
+    s = base(prs, "Workshop", INTRO["title"], "Welcome. Explain the three levels and the schedule.")
+    text(s, "Build something visible first, then add one concept at a time.", 0.6, 2.2, 12, 1, 26, MUTED)
+    s = base(prs, "How it works", "Three levels per assignment")
+    y = 2.0
+    for name, desc in INTRO["levels"]:
+        text(s, name, 0.6, y, 4, 0.6, 26, CYAN, bold=True)
+        text(s, desc, 4.8, y + 0.05, 8, 0.8, 20, WHITE)
+        y += 1.3
+    s = base(prs, "Roadmap", "21 small steps")
+    rows = [f"{st['n']:>2}. {st['title']}" for st in STEPS]
+    half = (len(rows) + 1) // 2
+    bullets(s, rows[:half], 0.6, 1.8, 6, 16)
+    bullets(s, rows[half:], 6.9, 1.8, 6, 16)
+
+
+def main():
+    (ROOT / "slides").mkdir(exist_ok=True)
+    (ROOT / "exercises").mkdir(exist_ok=True)
+    combined = new_prs(); intro_deck(combined)
+    for step in STEPS:
+        md, folder = md_for(step)
+        d = ROOT / "exercises" / folder
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "assignment.md").write_text(md)
+        prs = new_prs(); add_step(prs, step)
+        prs.save(ROOT / "slides" / f"{folder}.pptx")
+        add_step(combined, step)
+    combined.save(ROOT / "slides" / "00 - galaxy-builder-complete.pptx")
+    print("generated", len(STEPS), "steps")
+
+
+if __name__ == "__main__":
+    main()

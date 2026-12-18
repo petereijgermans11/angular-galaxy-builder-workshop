@@ -1,0 +1,45 @@
+<h2>Create your own planet 🌍</h2>
+
+<form class="panel" [formRoot]="planetForm">
+  <label for="name">Planet name</label>
+  <input id="name" [formField]="planetForm.name" />
+  @if (planetForm.name().touched()) {
+    @for (error of planetForm.name().errors(); track error.kind) {
+      <p class="error">{{ error.message }}</p>
+    }
+  }
+
+  <label for="type">Planet type</label>
+  <select id="type" [formField]="planetForm.type">
+    @for (type of planetTypes; track type) {
+      <option [value]="type">{{ type }}</option>
+    }
+  </select>
+
+  <label for="climate">Climate</label>
+  <input id="climate" [formField]="planetForm.climate" />
+  @if (planetForm.climate().touched()) {
+    @for (error of planetForm.climate().errors(); track error.kind) {
+      <p class="error">{{ error.message }}</p>
+    }
+  }
+
+  <label for="resources">Resources (1 - 100)</label>
+  <input id="resources" type="number" [formField]="planetForm.resources" />
+  @if (planetForm.resources().touched()) {
+    @for (error of planetForm.resources().errors(); track error.kind) {
+      <p class="error">{{ error.message }}</p>
+    }
+  }
+
+  <label>
+    <input type="checkbox" [formField]="planetForm.hasLife" />
+    This planet has life 👽
+  </label>
+
+  <button type="submit">Create planet 🚀</button>
+
+  @if (createdPlanet(); as name) {
+    <p class="success">Planet {{ name }} was added to your universe!</p>
+  }
+</form>

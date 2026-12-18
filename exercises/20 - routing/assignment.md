@@ -1,0 +1,100 @@
+# Assignment 20: Routing
+
+**Concept:** `provideRouter`, `RouterLink`, lazy routes · **Time:** 20 min
+
+**Goal:** Split the app into Dashboard / Planets / Create pages.
+
+## Why
+
+Pages need URLs so users can bookmark and share. Lazy routes load code only when needed, and the service keeps the data when you navigate.
+
+## Level 1 - Follow along
+
+1. Create `app.routes.ts` with `loadComponent` per route.
+2. `provideRouter(routes)` in `app.config.ts`.
+3. `App` gets `<nav>` with `routerLink` and `<router-outlet />`.
+4. Move the statistics into a new `Dashboard`.
+
+Code (added or changed lines are what matters):
+
+`app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+  {
+    path: 'dashboard',
+    title: 'Dashboard',
+    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+  },
+  {
+    path: 'planets',
+    title: 'Planet Explorer',
+    loadComponent: () => import('./features/planets/planets').then((m) => m.Planets),
+  },
+  {
+    path: 'create',
+    title: 'Create planet',
+    loadComponent: () =>
+      import('./features/planet-creator/planet-creator').then((m) => m.PlanetCreator),
+  },
+  { path: '**', redirectTo: 'dashboard' },
+];
+```
+
+`app.html`
+
+```html
+<header class="app-header">
+  <h1>🌌 {{ title }}</h1>
+  <nav>
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/planets" routerLinkActive="active">Planets</a>
+    <a routerLink="/create" routerLinkActive="active">Create</a>
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+```
+
+`features/dashboard/dashboard.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { PLANET_EMOJI } from '../../core/models/planet.model';
+import { Galaxy } from '../../core/services/galaxy';
+
+@Component({
+  selector: 'app-dashboard',
+  templateUrl: './dashboard.html',
+})
+export class Dashboard {
+  protected galaxy = inject(Galaxy);
+  protected emoji = PLANET_EMOJI;
+}
+```
+
+## Level 2 - Try it yourself
+
+Add a redirect from `''` to `dashboard` and a `**` fallback.
+
+## Level 3 - Challenge
+
+Give every route a `title`.
+
+## Common mistakes
+
+- Forgetting `RouterOutlet` in `imports`.
+- Leading slash mixups in `routerLink`.
+
+## Stuck?
+
+```bash
+./scripts/use-solution.sh 20
+```
+
+Reference solution: `solutions/20 - routing/`. Slides: `slides/20 - routing.pptx`.

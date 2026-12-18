@@ -1,0 +1,139 @@
+# Assignment 16: Container components
+
+**Concept:** Smart vs. presentational components · **Time:** 15 min
+
+**Goal:** Slim down `App` by moving the page into `Planets`.
+
+## Why
+
+`App` should be a shell. One *container* owns state and logic; *presentational* components (card, detail) only show data.
+
+## Level 1 - Follow along
+
+1. Generate `features/planets/planets` and `planet-detail`.
+2. Move state, methods and markup from `App` into `Planets`.
+3. `App` becomes a header + `<app-planets />`.
+
+Code (added or changed lines are what matters):
+
+`app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Planets } from './features/planets/planets';
+
+@Component({
+  imports: [Planets],
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  protected title = 'Galaxy Builder';
+}
+```
+
+`app.html`
+
+```html
+<header class="app-header">
+  <h1>🌌 {{ title }}</h1>
+</header>
+
+<main>
+  <app-planets />
+</main>
+```
+
+`features/planets/planets.ts`
+
+```ts
+import { Component, computed, signal } from '@angular/core';
+import { PLANET_EMOJI, PLANET_TYPES, Planet, PlanetType } from '../../core/models/planet.model';
+import { randomPlanet } from '../../core/planet-generator';
+import { PlanetCard } from './planet-card/planet-card';
+import { PlanetDetail } from './planet-detail/planet-detail';
+
+@Component({
+  imports: [PlanetCard, PlanetDetail],
+  selector: 'app-planets',
+  templateUrl: './planets.html',
+})
+export class Planets {
+  protected emoji = PLANET_EMOJI;
+  protected planetTypes = PLANET_TYPES;
+
+  protected planets = signal<Planet[]>([
+    { id: 1, name: 'Earth', type: 'Terrestrial', climate: 'Temperate', resources: 100, hasLife: true },
+    { id: 2, name: 'Mars', type: 'Desert', climate: 'Dry', resources: 50, hasLife: false },
+    { id: 3, name: 'Neptune', type: 'Ice', climate: 'Frozen', resources: 75, hasLife: false },
+    { id: 4, name: 'Jupiter', type: 'Gas Giant', climate: 'Stormy', resources: 90, hasLife: false },
+  ]);
+  protected selectedPlanet = signal<Planet | undefined>(undefined);
+
+  protected planetCount = computed(() => this.planets().length);
+  protected totalResources = computed(() =>
+    this.planets().reduce((total, planet) => total + planet.resources, 0),
+  );
+  protected livingWorlds = computed(() => this.planets().filter((planet) => planet.hasLife).length);
+
+  protected searchTerm = signal('');
+  protected typeFilter = signal<PlanetType | 'All'>('All');
+
+  protected filteredPlanets = computed(() => {
+    const term = this.searchTerm().trim().toLowerCase();
+    const type = this.typeFilter();
+    return this.planets()
+      .filter((planet) => type === 'All' || planet.type === type)
+      .filter((planet) => planet.name.toLowerCase().includes(term));
+  });
+
+  protected onSearch(event: Event): void {
+    this.searchTerm.set((event.target as HTMLInputElement).value);
+  }
+
+  protected onTypeChange(event: Event): void {
+    this.typeFilter.set((event.target as HTMLSelectElement).value as PlanetType | 'All');
+  }
+
+  protected removePlanet(id: number): void {
+    this.planets.update((planets) => planets.filter((planet) => planet.id !== id));
+    if (this.selectedPlanet()?.id === id) {
+      this.selectedPlanet.set(undefined);
+    }
+  }
+
+  protected selectPlanet(planet: Planet): void {
+    this.selectedPlanet.set(planet);
+  }
+
+  protected discoverLater(): void {
+    setTimeout(() => {
+      this.planets.update((planets) => {
+        const nextId = Math.max(0, ...planets.map((planet) => planet.id)) + 1;
+        return [...planets, { id: nextId, ...randomPlanet() }];
+      });
+    }, 1500);
+  }
+}
+```
+
+## Level 2 - Try it yourself
+
+Add a close output to `PlanetDetail`.
+
+## Level 3 - Challenge
+
+Draw the component tree on paper.
+
+## Common mistakes
+
+- Leaving duplicated code in `App`.
+- Circular imports.
+
+## Stuck?
+
+```bash
+./scripts/use-solution.sh 16
+```
+
+Reference solution: `solutions/16 - container components/`. Slides: `slides/16 - container components.pptx`.

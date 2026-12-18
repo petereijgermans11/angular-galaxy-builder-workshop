@@ -1,0 +1,129 @@
+# Assignment 17: Reactive Forms
+
+**Concept:** `FormBuilder`, `FormGroup`, validators · **Time:** 25 min
+
+**Goal:** Create your own planet with a form.
+
+## Why
+
+Forms need values, validation and submit handling. Reactive Forms is the established, well-known approach: a form object that lives in your class.
+
+## Level 1 - Follow along
+
+1. Generate `features/planet-creator`.
+2. Build the form with `NonNullableFormBuilder` and `Validators`.
+3. Template: `[formGroup]`, `formControlName`, `(ngSubmit)`.
+4. Emit the new planet with `output()`; `Planets` adds it with a new id.
+
+Code (added or changed lines are what matters):
+
+`features/planet-creator/planet-creator.ts`
+
+```ts
+import { Component, inject, output, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NewPlanet, PLANET_TYPES, PlanetType } from '../../core/models/planet.model';
+
+@Component({
+  imports: [ReactiveFormsModule],
+  selector: 'app-planet-creator',
+  templateUrl: './planet-creator.html',
+})
+export class PlanetCreator {
+  private readonly fb = inject(NonNullableFormBuilder);
+
+  readonly created = output<NewPlanet>();
+
+  protected planetTypes = PLANET_TYPES;
+  protected createdPlanet = signal<string | undefined>(undefined);
+
+  protected form = this.fb.group({
+    name: ['', [Validators.required, Validators.minLength(3)]],
+    type: this.fb.control<PlanetType>('Terrestrial'),
+    climate: ['Temperate', Validators.required],
+    resources: [50, [Validators.required, Validators.min(1), Validators.max(100)]],
+    hasLife: [false],
+  });
+
+  protected createPlanet(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const planet: NewPlanet = this.form.getRawValue();
+    this.created.emit(planet);
+    this.createdPlanet.set(planet.name);
+    this.form.reset();
+  }
+}
+```
+
+`features/planet-creator/planet-creator.html`
+
+```html
+<h2>Create your own planet 🌍</h2>
+
+<form class="panel" [formGroup]="form" (ngSubmit)="createPlanet()">
+  <label for="name">Planet name</label>
+  <input id="name" formControlName="name" />
+  @if (form.controls.name.touched && form.controls.name.errors; as errors) {
+    @if (errors['required']) {
+      <p class="error">A planet needs a name!</p>
+    } @else if (errors['minlength']) {
+      <p class="error">The name needs at least {{ errors['minlength'].requiredLength }} characters.</p>
+    }
+  }
+
+  <label for="type">Planet type</label>
+  <select id="type" formControlName="type">
+    @for (type of planetTypes; track type) {
+      <option [value]="type">{{ type }}</option>
+    }
+  </select>
+
+  <label for="climate">Climate</label>
+  <input id="climate" formControlName="climate" />
+  @if (form.controls.climate.touched && form.controls.climate.hasError('required')) {
+    <p class="error">Describe the climate.</p>
+  }
+
+  <label for="resources">Resources (1 - 100)</label>
+  <input id="resources" type="number" formControlName="resources" />
+  @if (form.controls.resources.touched && form.controls.resources.invalid) {
+    <p class="error">Resources must be a number between 1 and 100.</p>
+  }
+
+  <label>
+    <input type="checkbox" formControlName="hasLife" />
+    This planet has life 👽
+  </label>
+
+  <button type="submit">Create planet 🚀</button>
+
+  @if (createdPlanet(); as name) {
+    <p class="success">Planet {{ name }} was added to your universe!</p>
+  }
+</form>
+```
+
+## Level 2 - Try it yourself
+
+Add a `climate` field with `Validators.required`.
+
+## Level 3 - Challenge
+
+Show validation messages only after a field is touched.
+
+## Common mistakes
+
+- Missing `ReactiveFormsModule` in `imports`.
+- Control name typos.
+
+## Stuck?
+
+```bash
+./scripts/use-solution.sh 17
+```
+
+Reference solution: `solutions/17 - reactive forms/`. Slides: `slides/17 - reactive forms.pptx`.
