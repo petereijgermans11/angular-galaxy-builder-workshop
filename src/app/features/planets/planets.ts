@@ -1,6 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Planet, PlanetType, PLANET_EMOJI, PLANET_TYPES } from '../../core/models/planet.model';
-import { randomPlanet } from '../../core/planet-generator';
 import { Galaxy } from '../../core/services/galaxy';
 import { PlanetCard } from './planet-card/planet-card';
 import { PlanetDetail } from './planet-detail/planet-detail';
@@ -49,9 +48,5 @@ export class Planets {
 
   protected selectPlanet(planet: Planet): void {
     this.selectedPlanet.set(planet);
-  }
-
-  protected discoverLater(): void {
-    setTimeout(() => this.galaxy.addPlanet(randomPlanet()), 1500);
   }
 }

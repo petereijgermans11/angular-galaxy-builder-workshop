@@ -10,6 +10,6 @@ describe('App', () => {
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h1')?.textContent).toContain('Galaxy Builder');
-    expect(element.querySelectorAll('nav a').length).toBe(3);
+    expect(element.querySelectorAll('nav a').length).toBe(4);
   });
 });

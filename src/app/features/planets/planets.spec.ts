@@ -49,18 +49,4 @@ describe('Planets', () => {
     expect(element.querySelector('app-planet-detail')?.textContent).toContain('Earth');
   });
 
-  it('should show a discovered planet after the delay', async () => {
-    vi.useFakeTimers();
-    try {
-      const fixture = TestBed.createComponent(Planets);
-      fixture.detectChanges();
-      const element = fixture.nativeElement as HTMLElement;
-      element.querySelector<HTMLButtonElement>('.toolbar button')?.click();
-      vi.advanceTimersByTime(1500);
-      fixture.detectChanges();
-      expect(element.querySelectorAll('.planet-card').length).toBe(5);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
 });
