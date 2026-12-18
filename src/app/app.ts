@@ -6,4 +6,5 @@ import { Component } from '@angular/core';
 })
 export class App {
   protected title = 'Galaxy Builder';
+  protected planetName = 'Mars';
 }
