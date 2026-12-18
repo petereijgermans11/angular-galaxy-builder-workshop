@@ -1,8 +1,8 @@
 import { Component, signal } from '@angular/core';
-import { Planets } from './features/planets/planets';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [Planets],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   selector: 'app-root',
   templateUrl: './app.html',
 })
