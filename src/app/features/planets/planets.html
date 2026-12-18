@@ -44,3 +44,7 @@
     <app-planet-detail [planet]="planet" />
   </div>
 }
+
+<div style="margin-top: 32px">
+  <app-planet-creator (created)="addPlanet($event)" />
+</div>

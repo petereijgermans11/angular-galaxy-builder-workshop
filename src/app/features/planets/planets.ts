@@ -1,11 +1,12 @@
 import { Component, computed, signal } from '@angular/core';
-import { PLANET_EMOJI, PLANET_TYPES, Planet, PlanetType } from '../../core/models/planet.model';
+import { PLANET_EMOJI, PLANET_TYPES, NewPlanet, Planet, PlanetType } from '../../core/models/planet.model';
 import { randomPlanet } from '../../core/planet-generator';
+import { PlanetCreator } from '../planet-creator/planet-creator';
 import { PlanetCard } from './planet-card/planet-card';
 import { PlanetDetail } from './planet-detail/planet-detail';
 
 @Component({
-  imports: [PlanetCard, PlanetDetail],
+  imports: [PlanetCard, PlanetDetail, PlanetCreator],
   selector: 'app-planets',
   templateUrl: './planets.html',
 })
@@ -57,12 +58,14 @@ export class Planets {
     this.selectedPlanet.set(planet);
   }
 
+  protected addPlanet(newPlanet: NewPlanet): void {
+    this.planets.update((planets) => {
+      const nextId = Math.max(0, ...planets.map((planet) => planet.id)) + 1;
+      return [...planets, { id: nextId, ...newPlanet }];
+    });
+  }
+
   protected discoverLater(): void {
-    setTimeout(() => {
-      this.planets.update((planets) => {
-        const nextId = Math.max(0, ...planets.map((planet) => planet.id)) + 1;
-        return [...planets, { id: nextId, ...randomPlanet() }];
-      });
-    }, 1500);
+    setTimeout(() => this.addPlanet(randomPlanet()), 1500);
   }
 }

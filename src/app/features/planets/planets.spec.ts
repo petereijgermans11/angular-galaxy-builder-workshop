@@ -51,14 +51,26 @@ describe('Planets', () => {
     expect(cards()).toBe(1);
   });
 
+  it('should add a planet created with the form', async () => {
+    const fixture = TestBed.createComponent(Planets);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const name = element.querySelector<HTMLInputElement>('#name')!;
+    name.value = 'Zorion';
+    name.dispatchEvent(new Event('input'));
+    element.querySelector<HTMLButtonElement>('form button')?.click();
+    await fixture.whenStable();
+    expect(element.querySelectorAll('.planet-card').length).toBe(5);
+  });
+
   it('should show details of the selected planet', async () => {
     const fixture = TestBed.createComponent(Planets);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('.panel')).toBeNull();
+    expect(element.querySelector('app-planet-detail')).toBeNull();
     element.querySelector<HTMLButtonElement>('.actions button.secondary')?.click();
     await fixture.whenStable();
-    expect(element.querySelector('.panel')?.textContent).toContain('Earth');
+    expect(element.querySelector('app-planet-detail')?.textContent).toContain('Earth');
   });
 
   it('should show a discovered planet after the delay', async () => {
