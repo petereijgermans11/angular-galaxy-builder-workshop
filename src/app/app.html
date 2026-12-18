@@ -1,7 +1,12 @@
 <header class="app-header">
   <h1>🌌 {{ title }}</h1>
+  <nav>
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/planets" routerLinkActive="active">Planets</a>
+    <a routerLink="/create" routerLinkActive="active">Create</a>
+  </nav>
 </header>
 
 <main>
-  <app-planets />
+  <router-outlet />
 </main>

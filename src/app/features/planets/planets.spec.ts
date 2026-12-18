@@ -18,18 +18,6 @@ describe('Planets', () => {
     expect(element.querySelectorAll('.planet-card').length).toBe(3);
   });
 
-  it('should update the statistics when a planet is removed', async () => {
-    const fixture = TestBed.createComponent(Planets);
-    await fixture.whenStable();
-    const element = fixture.nativeElement as HTMLElement;
-    const values = () => Array.from(element.querySelectorAll('.stat-card .value')).map((e) => e.textContent);
-    expect(values()).toEqual(['4', '315', '1']);
-
-    element.querySelector<HTMLButtonElement>('.actions button.danger')?.click();
-    await fixture.whenStable();
-    expect(values()).toEqual(['3', '215', '0']);
-  });
-
   it('should filter planets by search term and type', async () => {
     const fixture = TestBed.createComponent(Planets);
     await fixture.whenStable();
@@ -49,18 +37,6 @@ describe('Planets', () => {
     select.dispatchEvent(new Event('change'));
     await fixture.whenStable();
     expect(cards()).toBe(1);
-  });
-
-  it('should add a planet created with the form', async () => {
-    const fixture = TestBed.createComponent(Planets);
-    await fixture.whenStable();
-    const element = fixture.nativeElement as HTMLElement;
-    const name = element.querySelector<HTMLInputElement>('#name')!;
-    name.value = 'Zorion';
-    name.dispatchEvent(new Event('input'));
-    element.querySelector<HTMLButtonElement>('form button')?.click();
-    await fixture.whenStable();
-    expect(element.querySelectorAll('.planet-card').length).toBe(5);
   });
 
   it('should show details of the selected planet', async () => {

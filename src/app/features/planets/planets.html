@@ -1,18 +1,3 @@
-<section class="stats">
-  <article class="stat-card">
-    <div class="value">{{ planetCount() }}</div>
-    <div class="label">Discovered planets</div>
-  </article>
-  <article class="stat-card">
-    <div class="value">{{ totalResources() }}</div>
-    <div class="label">Total resources</div>
-  </article>
-  <article class="stat-card">
-    <div class="value">{{ livingWorlds() }}</div>
-    <div class="label">Worlds with life 👽</div>
-  </article>
-</section>
-
 <h2>Your planets</h2>
 
 <div class="toolbar">
@@ -44,7 +29,3 @@
     <app-planet-detail [planet]="planet" />
   </div>
 }
-
-<div style="margin-top: 32px">
-  <app-planet-creator />
-</div>

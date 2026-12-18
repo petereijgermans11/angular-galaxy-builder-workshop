@@ -1,13 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { PLANET_EMOJI, PLANET_TYPES, Planet, PlanetType } from '../../core/models/planet.model';
+import { Planet, PlanetType, PLANET_EMOJI, PLANET_TYPES } from '../../core/models/planet.model';
 import { randomPlanet } from '../../core/planet-generator';
 import { Galaxy } from '../../core/services/galaxy';
-import { PlanetCreator } from '../planet-creator/planet-creator';
 import { PlanetCard } from './planet-card/planet-card';
 import { PlanetDetail } from './planet-detail/planet-detail';
 
 @Component({
-  imports: [PlanetCard, PlanetDetail, PlanetCreator],
+  imports: [PlanetCard, PlanetDetail],
   selector: 'app-planets',
   templateUrl: './planets.html',
 })
@@ -19,8 +18,6 @@ export class Planets {
 
   protected planets = this.galaxy.planets;
   protected planetCount = this.galaxy.planetCount;
-  protected totalResources = this.galaxy.totalResources;
-  protected livingWorlds = this.galaxy.livingWorlds;
 
   protected selectedPlanet = signal<Planet | undefined>(undefined);
 
