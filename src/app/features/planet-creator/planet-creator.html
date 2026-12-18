@@ -1,37 +1,39 @@
 <h2>Create your own planet 🌍</h2>
 
-<form class="panel" [formGroup]="form" (ngSubmit)="createPlanet()">
+<form class="panel" [formRoot]="planetForm">
   <label for="name">Planet name</label>
-  <input id="name" formControlName="name" />
-  @if (form.controls.name.touched && form.controls.name.errors; as errors) {
-    @if (errors['required']) {
-      <p class="error">A planet needs a name!</p>
-    } @else if (errors['minlength']) {
-      <p class="error">The name needs at least {{ errors['minlength'].requiredLength }} characters.</p>
+  <input id="name" [formField]="planetForm.name" />
+  @if (planetForm.name().touched()) {
+    @for (error of planetForm.name().errors(); track error.kind) {
+      <p class="error">{{ error.message }}</p>
     }
   }
 
   <label for="type">Planet type</label>
-  <select id="type" formControlName="type">
+  <select id="type" [formField]="planetForm.type">
     @for (type of planetTypes; track type) {
       <option [value]="type">{{ type }}</option>
     }
   </select>
 
   <label for="climate">Climate</label>
-  <input id="climate" formControlName="climate" />
-  @if (form.controls.climate.touched && form.controls.climate.hasError('required')) {
-    <p class="error">Describe the climate.</p>
+  <input id="climate" [formField]="planetForm.climate" />
+  @if (planetForm.climate().touched()) {
+    @for (error of planetForm.climate().errors(); track error.kind) {
+      <p class="error">{{ error.message }}</p>
+    }
   }
 
   <label for="resources">Resources (1 - 100)</label>
-  <input id="resources" type="number" formControlName="resources" />
-  @if (form.controls.resources.touched && form.controls.resources.invalid) {
-    <p class="error">Resources must be a number between 1 and 100.</p>
+  <input id="resources" type="number" [formField]="planetForm.resources" />
+  @if (planetForm.resources().touched()) {
+    @for (error of planetForm.resources().errors(); track error.kind) {
+      <p class="error">{{ error.message }}</p>
+    }
   }
 
   <label>
-    <input type="checkbox" formControlName="hasLife" />
+    <input type="checkbox" [formField]="planetForm.hasLife" />
     This planet has life 👽
   </label>
 

@@ -1,37 +1,47 @@
-import { Component, inject, output, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { NewPlanet, PLANET_TYPES, PlanetType } from '../../core/models/planet.model';
+import { Component, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, max, min, minLength, required } from '@angular/forms/signals';
+import { NewPlanet, PLANET_TYPES } from '../../core/models/planet.model';
+
+const emptyPlanet = (): NewPlanet => ({
+  name: '',
+  type: 'Terrestrial',
+  climate: 'Temperate',
+  resources: 50,
+  hasLife: false,
+});
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [FormField, FormRoot],
   selector: 'app-planet-creator',
   templateUrl: './planet-creator.html',
 })
 export class PlanetCreator {
-  private readonly fb = inject(NonNullableFormBuilder);
-
   readonly created = output<NewPlanet>();
 
   protected planetTypes = PLANET_TYPES;
   protected createdPlanet = signal<string | undefined>(undefined);
 
-  protected form = this.fb.group({
-    name: ['', [Validators.required, Validators.minLength(3)]],
-    type: this.fb.control<PlanetType>('Terrestrial'),
-    climate: ['Temperate', Validators.required],
-    resources: [50, [Validators.required, Validators.min(1), Validators.max(100)]],
-    hasLife: [false],
-  });
+  // The model is just a signal. The form wraps it.
+  protected model = signal<NewPlanet>(emptyPlanet());
 
-  protected createPlanet(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
-    const planet: NewPlanet = this.form.getRawValue();
-    this.created.emit(planet);
-    this.createdPlanet.set(planet.name);
-    this.form.reset();
-  }
+  protected planetForm = form(
+    this.model,
+    (path) => {
+      required(path.name, { message: 'A planet needs a name!' });
+      minLength(path.name, 3, { message: 'The name needs at least 3 characters.' });
+      required(path.climate, { message: 'Describe the climate.' });
+      min(path.resources, 1, { message: 'Resources must be at least 1.' });
+      max(path.resources, 100, { message: 'Resources can be at most 100.' });
+    },
+    {
+      submission: {
+        action: async () => {
+          const planet = this.model();
+          this.created.emit(planet);
+          this.createdPlanet.set(planet.name);
+          this.planetForm().reset(emptyPlanet());
+        },
+      },
+    },
+  );
 }
