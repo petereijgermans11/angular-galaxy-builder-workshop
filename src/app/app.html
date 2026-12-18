@@ -3,14 +3,5 @@
 </header>
 
 <main>
-  <h2>Discovered planets</h2>
-  <app-planet-list
-    [planets]="planets()"
-    [selectedPlanet]="selectedPlanet()"
-    (planetSelected)="onPlanetSelected($event)"
-  />
-
-  @if (selectedPlanet(); as planet) {
-    <app-planet-detail [planet]="planet" />
-  }
+  <app-planets />
 </main>
