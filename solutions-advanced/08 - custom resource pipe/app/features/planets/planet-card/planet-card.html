@@ -1,0 +1,14 @@
+<article class="planet-card" [class.life]="planet().hasLife">
+  <div class="emoji">{{ emoji[planet().type] }}</div>
+  <h3>{{ planet().name }}</h3>
+  <p>Type: {{ planet().type }}</p>
+  <p>Climate: {{ planet().climate }}</p>
+  <p>Resources: {{ planet().resources }}</p>
+  <p class="badge">{{ planet().resources | resourceLevel }}</p>
+  <p>Life: {{ planet().hasLife ? 'Yes! 👽' : 'None detected' }}</p>
+  <div class="actions">
+    <button class="secondary" (click)="selected.emit(planet())">View</button>
+    <a class="btn secondary" [routerLink]="['/planets', planet().id]">Page</a>
+    <button class="danger" (click)="removed.emit(planet())">Remove</button>
+  </div>
+</article>

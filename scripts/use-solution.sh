@@ -2,7 +2,8 @@
 # Replaces src/app with the reference solution of an assignment.
 # Usage: ./scripts/use-solution.sh 07
 #        ./scripts/use-solution.sh final
-#        ./scripts/use-solution.sh --advanced 07   (the advanced, signals-first track)
+#        ./scripts/use-solution.sh --advanced 00   (start from main solution 24)
+#        ./scripts/use-solution.sh --advanced 07   (the advanced continuation)
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -31,9 +32,11 @@ if [ -z "${source_dir:-}" ] || [ ! -d "$source_dir/app" ]; then
   exit 1
 fi
 
-backup="src/app.backup-$(date +%Y%m%d-%H%M%S)"
-mv src/app "$backup"
+mkdir -p .workshop-backups
+backup=$(mktemp -d ".workshop-backups/app-$(date +%Y%m%d-%H%M%S)-XXXXXX")
+mv src/app "$backup/app"
 cp -R "$source_dir/app" src/app
 
 echo "Copied '$source_dir' to src/app."
-echo "Your own work was moved to '$backup' (delete it when you no longer need it)."
+echo "Your own work was moved to '$backup/app' (delete it when you no longer need it)."
+echo "Continue with your own code: ./scripts/restore-work.sh"

@@ -1,0 +1,10 @@
+<p><a class="btn secondary" routerLink="/planets">← Back to the galaxy</a></p>
+
+@if (planet(); as planet) {
+  <app-planet-detail [planet]="planet" />
+} @else {
+  <div class="panel">
+    <h2>Planet not found 🛸</h2>
+    <p class="muted">There is no planet with id {{ id() }} in your universe.</p>
+  </div>
+}

@@ -1,5 +1,7 @@
 """Generates exercises/NN - name/assignment.md and slides/NN - name.pptx (+ combined deck)."""
 import re
+import argparse
+import textwrap
 from pathlib import Path
 
 from pptx import Presentation
@@ -123,6 +125,30 @@ def bullets(s, items, x, y, w, size=20, color=WHITE, numbered=False):
 
 
 def code_slide(prs, step, rel, notes):
+    if CFG["flag"]:
+        now = read(step["n"], rel)
+        if now is None:
+            raise FileNotFoundError(f"{CFG['solutions']}/{step['n']:02d}: {rel}")
+        before = set(read(step["n"] - 1, rel) or [])
+        lines = [(wrapped, line not in before) for line in now
+                 for wrapped in (textwrap.wrap(line, width=100, replace_whitespace=False,
+                                               drop_whitespace=False) or [" "])]
+        for start in range(0, len(lines), MAX_CODE_LINES):
+            s = base(prs, f"Step {step['n']} · code · page {start // MAX_CODE_LINES + 1}",
+                     rel.rsplit("/", 1)[-1], notes + "\nFile: " + rel)
+            tb = s.shapes.add_textbox(Inches(0.8), Inches(1.8), Inches(11.7), Inches(5.1))
+            tf = tb.text_frame
+            tf.word_wrap = False
+            for i, (line, new) in enumerate(lines[start:start + MAX_CODE_LINES]):
+                p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+                p.space_before = p.space_after = Pt(0)
+                p.line_spacing = 1.0
+                r = p.add_run()
+                r.text = line
+                r.font.name, r.font.size = "Courier New", Pt(14)
+                r.font.color.rgb = GREEN if new else MUTED
+            text(s, "green = new in this step", 9.6, 7.05, 3.2, 0.3, 11, MUTED)
+        return
     win = code_window(step["n"], rel)
     s = base(prs, f"Step {step['n']} · code", rel, notes)
     panel = s.shapes.add_shape(1, Inches(0.6), Inches(1.7), Inches(12.1), Inches(5.3))
@@ -165,6 +191,11 @@ def add_step(prs, step):
 def intro_deck(prs, INTRO, STEPS):
     s = base(prs, "Workshop", INTRO["title"], "Welcome. Explain the three levels and the schedule.")
     text(s, INTRO.get("subtitle", "Build something visible first, then add one concept at a time."), 0.6, 2.2, 12, 1, 26, MUTED)
+    if CFG["flag"]:
+        text(s, "./scripts/use-solution.sh --advanced 00", 0.6, 4.1, 12, 0.7, 24, CYAN,
+             font="Courier New")
+        text(s, "Use the restore script, not the old advanced-* tags.", 0.6, 5.2, 12, 0.7,
+             20, MUTED)
     s = base(prs, "How it works", "Three levels per assignment")
     y = 2.0
     for name, desc in INTRO["levels"]:
@@ -198,7 +229,11 @@ def build_track(track, solutions, exercises, slides, flag, combined_name):
 
 
 def main():
-    build_track(main_track, "solutions", "exercises", "slides", "", "00 - galaxy-builder-complete.pptx")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--advanced", action="store_true", help="Only rebuild the advanced track")
+    args = parser.parse_args()
+    if not args.advanced:
+        build_track(main_track, "solutions", "exercises", "slides", "", "00 - galaxy-builder-complete.pptx")
     build_track(adv_track, "solutions-advanced", "exercises-advanced", "slides-advanced", "--advanced ",
                 "00 - galaxy-builder-advanced-complete.pptx")
 

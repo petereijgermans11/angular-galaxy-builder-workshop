@@ -17,8 +17,9 @@ Pick one and build it on top of the finished app (`./scripts/use-solution.sh fin
 
 ## More HTTP
 
-HTTP with `httpResource` is the optional step 24. A fuller version (`HttpClient` + in-memory API) lives in `solutions-advanced/` and
-`exercises-advanced/` (assignments 13 and 14).
+HTTP with `httpResource` is the optional step 24. The advanced continuation adds `HttpClient`,
+an interceptor and explicit error recovery in step 1. It uses the same bundled JSON endpoint.
+The old in-memory API implementation remains available in git tag `advanced-step-13`.
 
 ## AI idea (optional)
 

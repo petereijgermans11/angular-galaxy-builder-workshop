@@ -41,27 +41,33 @@ and its own slide deck (`slides/`) showing *how* to implement it and *why*.
 | 23 | Route parameters | `:id`, `withComponentInputBinding()` |
 | 24 | HTTP *(optional)* | `httpResource` |
 
-HTTP, the in-memory API, route params and AI are *not* in the guided path; see
-`exercises/extra` and `solutions-advanced/`.
+Custom validation and route params are short steps in the main track. HTTP is optional (24).
+AI is outside the programme; see `exercises/extra`.
 
-## Advanced track (14 steps, signals-first)
+## Advanced track: build on the finished app
 
-For participants who already know Angular basics. Same format as the main track: three levels per
-assignment and a PPTX per step (`slides-advanced/`). It starts with signals and a service right away and
-includes `HttpClient` with an in-memory API.
+This is a continuation, not a faster route to the same app. Start from main solution 24
+(`./scripts/use-solution.sh --advanced 00`). The endpoint remains the bundled JSON file: no backend
+or API key is needed. Each assignment has three levels and a PPTX in `slides-advanced/`.
 
-| # | Step | # | Step |
-| --- | --- | --- | --- |
-| 1 | Displaying data | 8 | Search & filter |
-| 2 | Typed model | 9 | Routing |
-| 3 | Showing details | 10 | Dashboard |
-| 4 | Detail component | 11 | Planet creator (Reactive Form) |
-| 5 | List component (`output()`) | 12 | RxJS discovery |
-| 6 | Container component | 13 | HTTP + in-memory API |
-| 7 | Service with signals | 14 | Route parameters |
+| # | Step | Visible result |
+| --- | --- | --- |
+| 1 | HttpClient, interceptor, error recovery | Telescope header and a working retry button |
+| 2 | `effect()` + localStorage | Created/removed planets survive refresh |
+| 3 | `@defer` | Inline details load on viewport |
+| 4 | Resolver | Planet resolved before rendering; unknown ids redirect |
+| 5 | `canMatch` | Offline scanner redirects to Dashboard |
+| 6 | Explicit OnPush + immutable inputs | Input-update example with tests |
+| 7 | `ng-content` | Shared layout for details and scanner |
+| 8 | Custom pipe | Poor / Rich / Legendary resource badges |
+
+Angular 22 already enables OnPush by default: step 6 explains the contract, not an extra speedup.
+The scanner guard is a UI feature flag, not backend authorization. Persistence failures are displayed;
+stored JSON is validated before restoring it.
 
 Assignments: `exercises-advanced/` · solutions: `solutions-advanced/` ·
-restore: `./scripts/use-solution.sh --advanced 07` · tags: `advanced-step-00 … advanced-step-14`.
+restore: `./scripts/use-solution.sh --advanced 07` · final: `./scripts/use-solution.sh --advanced final`.
+The existing `advanced-*` git tags preserve the **old** signals-first track, not these new solutions.
 
 ## Programme
 
@@ -101,7 +107,7 @@ exercises/            assignment.md per step (Follow along / Try it yourself / C
 slides/               one PPTX per step + 00 - galaxy-builder-complete.pptx
 slides-advanced/      the same for the advanced track
 solutions/            a complete, working src/app for every step (01 – 24)
-solutions-advanced/   the older, signals-first track incl. HttpClient + detail route
+solutions-advanced/   continuation from main 24, with working snapshots 00 – 08
 exercises-advanced/   assignments (three levels) for the advanced track
 scripts/              use-solution.sh
 src/                  your workspace — src/app starts as the minimal "Hello Angular" app
@@ -114,14 +120,28 @@ Stuck, or behind? Jump to a solution:
 ./scripts/use-solution.sh final   # the finished app
 ```
 
-Your own work is moved to `src/app.backup-<timestamp>`. Git tags `step-01 … step-24` and `final`
+Your own work is moved to `.workshop-backups/app-<timestamp>-<unique>/app`, outside the test runner's
+`src/` scope and ignored by git. Git tags `step-01 … step-24` and `final`
 contain the same solutions (`git checkout step-06`).
+
+Return to your own code with one command:
+
+```bash
+./scripts/restore-work.sh             # restore the latest backup
+./scripts/restore-work.sh --list       # show older backups
+./scripts/restore-work.sh app-...      # restore a specific folder from the list
+```
+
+Restoring also backs up the current code. Nothing is overwritten or deleted.
+Running it again switches back to the code you just left.
 
 ## Slides
 
 `slides/build/` holds the generator (`python slides/build/build.py`, needs `python-pptx`).
 Content lives in `slides/build/steps.py` (main) and `steps_advanced.py` (advanced); it produces both the slides and the assignment markdown,
 with code pulled from the real solutions (new lines in green). Speaker notes contain the *why*.
+Run `python slides/build/build.py --advanced` to rebuild only the continuation.
+Advanced code is paginated rather than cut off.
 
 ## Trainers
 

@@ -1,0 +1,21 @@
+<h2>Import planets 📡</h2>
+<p class="muted">Planets found by a telescope, loaded over HTTP from a JSON file.</p>
+
+@if (loading()) {
+  <p class="muted">Loading... 📡</p>
+} @else if (error(); as message) {
+  <p class="error">{{ message }}</p>
+  <button (click)="load()">Try again</button>
+} @else {
+  <ul class="planet-list">
+    @for (planet of planets(); track planet.name) {
+      <li>
+        <span>{{ emoji[planet.type] }} {{ planet.name }}</span>
+        <span class="muted">{{ planet.type }} · {{ planet.resources }} resources</span>
+      </li>
+    }
+  </ul>
+  <button (click)="addAll()" [disabled]="imported()">
+    {{ imported() ? 'Added!' : 'Add all to my galaxy' }}
+  </button>
+}

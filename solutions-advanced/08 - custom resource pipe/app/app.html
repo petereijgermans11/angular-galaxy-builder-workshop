@@ -1,0 +1,23 @@
+<header class="app-header">
+  <h1>🌌 {{ title }}</h1>
+  <nav>
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/planets" routerLinkActive="active">Planets</a>
+    <a routerLink="/create" routerLinkActive="active">Create</a>
+    <a routerLink="/discover" routerLinkActive="active">Discover</a>
+    <a routerLink="/import" routerLinkActive="active">Import</a>
+  </nav>
+</header>
+
+<main>
+  <button class="secondary" (click)="mission.discoveryEnabled.set(!mission.discoveryEnabled())">
+    Scanner: {{ mission.discoveryEnabled() ? 'online' : 'offline' }} (toggle)
+  </button>
+  @if (!mission.discoveryEnabled()) {
+    <p class="muted">The scanner is offline. Discover links redirect to the dashboard.</p>
+  }
+  @if (galaxy.storageError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  <router-outlet />
+</main>

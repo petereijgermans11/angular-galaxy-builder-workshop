@@ -29,7 +29,9 @@ and a reference solution `solutions/NN - name/`.
 ./scripts/use-solution.sh final   # the finished app
 ```
 
-Your own work is moved to `src/app.backup-<timestamp>`.
+Your own work is moved to `.workshop-backups/app-<timestamp>-<unique>/app`, outside `src/`.
+Run `./scripts/restore-work.sh` to continue with your own code.
+Use `./scripts/restore-work.sh --list` to choose an older backup.
 
 ## Why do signals come so late?
 

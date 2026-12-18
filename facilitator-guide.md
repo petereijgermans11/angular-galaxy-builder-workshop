@@ -35,7 +35,16 @@ Steps 16–24 are the second half day / self-study. Timings per step are in `sli
  - Step 22–24 are short: custom validator, `:id` in the URL, and optional `httpResource` (step 24 can be skipped).
 
 ## Advanced track
- - `exercises-advanced/` + `slides-advanced/`: 14 steps, same three levels. Use it for participants who know the basics, or as a second session.
+ - Start at `./scripts/use-solution.sh --advanced 00` (= main solution 24).
+ - `exercises-advanced/` + `slides-advanced/`: eight follow-on steps, each with three levels.
+ - 1: fail the HTTP request, show the error, restore the URL and retry. Explain interceptor vs. page responsibility.
+ - 2: create/remove a planet, refresh, and show it persists. Corrupt the galaxy-builder-v1 key to demonstrate the warning.
+ - 3: keep detail rendering manual in tests; demonstrate viewport-triggered loading in the browser.
+ - 4: open /planets/99 to show the resolver redirect, then navigate between valid ids.
+ - 5: toggle the scanner offline before navigating. canMatch is not an authorization boundary and does not evict an already-open route.
+ - 6: OnPush is already the Angular 22 default. Demonstrate a new input reference, not a promised performance gain.
+ - 7: heading, body and actions are projected; events still belong to the parent.
+ - 8: show the exact 49/50 and 79/80 resource thresholds.
  - Restore with `./scripts/use-solution.sh --advanced NN`.
 
 ## Pitfalls
@@ -47,7 +56,7 @@ Steps 16–24 are the second half day / self-study. Timings per step are in `sli
 
 ## Tags
 `step-01 … step-24` and `final` contain the solutions: `git checkout step-07`.
-`advanced-*` tags keep the older signals-first track (see `solutions-advanced/`).
+`advanced-*` tags keep the older signals-first track. Use the restore script for the new continuation.
 
 ## Validation
 Every solution builds and passes `npm test`.
