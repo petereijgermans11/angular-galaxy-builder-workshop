@@ -34,13 +34,11 @@
 
   <div class="planet-grid">
     @for (planet of filteredPlanets(); track planet.id) {
-      <div>
-        <app-planet-card [planet]="planet" />
-        <div class="actions">
-          <button class="secondary" (click)="selectPlanet(planet)">View</button>
-          <button class="danger" (click)="removePlanet(planet.id)">Remove</button>
-        </div>
-      </div>
+      <app-planet-card
+        [planet]="planet"
+        (selected)="selectPlanet($event)"
+        (removed)="removePlanet($event.id)"
+      />
     } @empty {
       <p class="muted">No planets match your search.</p>
     }
