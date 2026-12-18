@@ -1,1 +1,13 @@
-<h1>Hello Angular 👋</h1>
+<header class="app-header">
+  <h1>🌌 {{ title }}</h1>
+  <nav>
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/planets" routerLinkActive="active">Planets</a>
+    <a routerLink="/create" routerLinkActive="active">Create</a>
+    <a routerLink="/discover" routerLinkActive="active">Discover</a>
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>
