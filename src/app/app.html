@@ -9,9 +9,36 @@
       <li>
         <span>{{ emoji[planet.type] }} {{ planet.name }}</span>
         <span class="muted">{{ planet.resources }} resources</span>
+        <button class="secondary" (click)="onPlanetSelected(planet)">view..</button>
       </li>
     } @empty {
       <li class="muted">No planets discovered yet!</li>
     }
   </ul>
+
+  @if (selectedPlanet(); as planet) {
+    <section class="panel">
+      <h2>{{ emoji[planet.type] }} {{ planet.name }}</h2>
+      <div>Id: {{ planet.id }}</div>
+      <div>Type: {{ planet.type }}</div>
+      <div>Climate: {{ planet.climate }}</div>
+      <div>Resources: {{ planet.resources }}</div>
+      <div>Life: {{ planet.hasLife ? 'Yes! 👽' : 'None detected' }}</div>
+
+      @switch (planet.type) {
+        @case ('Terrestrial') {
+          <p class="muted">A rocky world with a solid surface. Perfect for a colony.</p>
+        }
+        @case ('Gas Giant') {
+          <p class="muted">No surface to land on. Bring a very strong spaceship.</p>
+        }
+        @case ('Ice') {
+          <p class="muted">Frozen oceans hide valuable water reserves.</p>
+        }
+        @case ('Desert') {
+          <p class="muted">Dry, dusty and sunny. Pack lots of water.</p>
+        }
+      }
+    </section>
+  }
 </main>

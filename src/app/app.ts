@@ -8,6 +8,7 @@ import { PLANET_EMOJI, Planet } from './core/models/planet.model';
 export class App implements OnInit {
   protected readonly title = signal('Galaxy Builder');
   protected readonly planets = signal<Planet[]>([]);
+  protected readonly selectedPlanet = signal<Planet | undefined>(undefined);
   protected readonly emoji = PLANET_EMOJI;
 
   ngOnInit(): void {
@@ -17,5 +18,9 @@ export class App implements OnInit {
       { id: 3, name: 'Neptune', type: 'Ice', climate: 'Frozen', resources: 75, hasLife: false },
       { id: 4, name: 'Jupiter', type: 'Gas Giant', climate: 'Stormy', resources: 90, hasLife: false },
     ]);
+  }
+
+  protected onPlanetSelected(planet: Planet): void {
+    this.selectedPlanet.set(planet);
   }
 }
