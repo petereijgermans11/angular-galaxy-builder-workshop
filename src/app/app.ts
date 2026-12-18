@@ -15,4 +15,8 @@ export class App {
     { id: 3, name: 'Neptune', type: 'Ice', climate: 'Frozen', resources: 75, hasLife: false },
     { id: 4, name: 'Jupiter', type: 'Gas Giant', climate: 'Stormy', resources: 90, hasLife: false },
   ];
+
+  protected removePlanet(id: number): void {
+    this.planets = this.planets.filter((planet) => planet.id !== id);
+  }
 }

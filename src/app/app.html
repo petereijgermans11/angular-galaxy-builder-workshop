@@ -3,7 +3,7 @@
 </header>
 
 <main>
-  <h2>Discovered planets</h2>
+  <h2>Discovered planets: {{ planets.length }}</h2>
 
   <div class="planet-grid">
     @for (planet of planets; track planet.id) {
@@ -14,6 +14,9 @@
         <p>Climate: {{ planet.climate }}</p>
         <p>Resources: {{ planet.resources }}</p>
         <p>Life: {{ planet.hasLife ? 'Yes! 👽' : 'None detected' }}</p>
+        <div class="actions">
+          <button class="danger" (click)="removePlanet(planet.id)">Remove</button>
+        </div>
       </article>
     } @empty {
       <p class="muted">No planets discovered yet!</p>

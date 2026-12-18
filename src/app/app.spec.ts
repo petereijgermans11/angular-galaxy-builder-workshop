@@ -15,4 +15,13 @@ describe('App', () => {
     const cards = (fixture.nativeElement as HTMLElement).querySelectorAll('.planet-card');
     expect(cards.length).toBe(4);
   });
+
+  it('should remove a planet when Remove is clicked', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    element.querySelector<HTMLButtonElement>('.planet-card button')?.click();
+    await fixture.whenStable();
+    expect(element.querySelectorAll('.planet-card').length).toBe(3);
+  });
 });
