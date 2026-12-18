@@ -1,7 +1,9 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { PLANET_EMOJI, Planet } from './core/models/planet.model';
+import { PlanetDetail } from './features/planets/planet-detail/planet-detail';
 
 @Component({
+  imports: [PlanetDetail],
   selector: 'app-root',
   templateUrl: './app.html',
 })
