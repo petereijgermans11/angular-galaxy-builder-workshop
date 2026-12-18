@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { PLANET_EMOJI, Planet } from './core/models/planet.model';
 import { randomPlanet } from './core/planet-generator';
 
@@ -17,6 +17,12 @@ export class App {
     { id: 4, name: 'Jupiter', type: 'Gas Giant', climate: 'Stormy', resources: 90, hasLife: false },
   ]);
   protected selectedPlanet = signal<Planet | undefined>(undefined);
+
+  protected planetCount = computed(() => this.planets().length);
+  protected totalResources = computed(() =>
+    this.planets().reduce((total, planet) => total + planet.resources, 0),
+  );
+  protected livingWorlds = computed(() => this.planets().filter((planet) => planet.hasLife).length);
 
   protected removePlanet(id: number): void {
     this.planets.update((planets) => planets.filter((planet) => planet.id !== id));

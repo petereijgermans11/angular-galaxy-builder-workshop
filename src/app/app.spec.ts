@@ -25,6 +25,18 @@ describe('App', () => {
     expect(element.querySelectorAll('.planet-card').length).toBe(3);
   });
 
+  it('should update the statistics when a planet is removed', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const values = () => Array.from(element.querySelectorAll('.stat-card .value')).map((e) => e.textContent);
+    expect(values()).toEqual(['4', '315', '1']);
+
+    element.querySelector<HTMLButtonElement>('.planet-card button.danger')?.click();
+    await fixture.whenStable();
+    expect(values()).toEqual(['3', '215', '0']);
+  });
+
   it('should show details of the selected planet', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();

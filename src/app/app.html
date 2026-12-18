@@ -3,7 +3,22 @@
 </header>
 
 <main>
-  <h2>Discovered planets: {{ planets().length }}</h2>
+  <section class="stats">
+    <article class="stat-card">
+      <div class="value">{{ planetCount() }}</div>
+      <div class="label">Discovered planets</div>
+    </article>
+    <article class="stat-card">
+      <div class="value">{{ totalResources() }}</div>
+      <div class="label">Total resources</div>
+    </article>
+    <article class="stat-card">
+      <div class="value">{{ livingWorlds() }}</div>
+      <div class="label">Worlds with life 👽</div>
+    </article>
+  </section>
+
+  <h2>Your planets</h2>
 
   <button (click)="discoverLater()">🚀 Discover a planet (takes 1.5s)</button>
   <br /><br />
