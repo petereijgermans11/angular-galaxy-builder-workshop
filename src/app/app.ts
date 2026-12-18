@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { PLANET_EMOJI, Planet } from './core/models/planet.model';
+import { randomPlanet } from './core/planet-generator';
 
 @Component({
   selector: 'app-root',
@@ -8,23 +9,32 @@ import { PLANET_EMOJI, Planet } from './core/models/planet.model';
 export class App {
   protected title = 'Galaxy Builder';
   protected emoji = PLANET_EMOJI;
-  protected selectedPlanet: Planet | undefined;
 
-  protected planets: Planet[] = [
+  protected planets = signal<Planet[]>([
     { id: 1, name: 'Earth', type: 'Terrestrial', climate: 'Temperate', resources: 100, hasLife: true },
     { id: 2, name: 'Mars', type: 'Desert', climate: 'Dry', resources: 50, hasLife: false },
     { id: 3, name: 'Neptune', type: 'Ice', climate: 'Frozen', resources: 75, hasLife: false },
     { id: 4, name: 'Jupiter', type: 'Gas Giant', climate: 'Stormy', resources: 90, hasLife: false },
-  ];
+  ]);
+  protected selectedPlanet = signal<Planet | undefined>(undefined);
 
   protected removePlanet(id: number): void {
-    this.planets = this.planets.filter((planet) => planet.id !== id);
-    if (this.selectedPlanet?.id === id) {
-      this.selectedPlanet = undefined;
+    this.planets.update((planets) => planets.filter((planet) => planet.id !== id));
+    if (this.selectedPlanet()?.id === id) {
+      this.selectedPlanet.set(undefined);
     }
   }
 
   protected selectPlanet(planet: Planet): void {
-    this.selectedPlanet = planet;
+    this.selectedPlanet.set(planet);
+  }
+
+  protected discoverLater(): void {
+    setTimeout(() => {
+      this.planets.update((planets) => {
+        const nextId = Math.max(0, ...planets.map((planet) => planet.id)) + 1;
+        return [...planets, { id: nextId, ...randomPlanet() }];
+      });
+    }, 1500);
   }
 }

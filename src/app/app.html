@@ -3,10 +3,13 @@
 </header>
 
 <main>
-  <h2>Discovered planets: {{ planets.length }}</h2>
+  <h2>Discovered planets: {{ planets().length }}</h2>
+
+  <button (click)="discoverLater()">🚀 Discover a planet (takes 1.5s)</button>
+  <br /><br />
 
   <div class="planet-grid">
-    @for (planet of planets; track planet.id) {
+    @for (planet of planets(); track planet.id) {
       <article class="planet-card" [class.life]="planet.hasLife">
         <div class="emoji">{{ emoji[planet.type] }}</div>
         <h3>{{ planet.name }}</h3>
@@ -24,7 +27,7 @@
     }
   </div>
 
-  @if (selectedPlanet; as planet) {
+  @if (selectedPlanet(); as planet) {
     <section class="panel" style="margin-top: 24px">
       <h2>{{ emoji[planet.type] }} {{ planet.name }}</h2>
       <div>Id: {{ planet.id }}</div>

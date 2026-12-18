@@ -34,4 +34,19 @@ describe('App', () => {
     await fixture.whenStable();
     expect(element.querySelector('.panel')?.textContent).toContain('Earth');
   });
+
+  it('should show a discovered planet after the delay', async () => {
+    vi.useFakeTimers();
+    try {
+      const fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+      const element = fixture.nativeElement as HTMLElement;
+      element.querySelector<HTMLButtonElement>('main > button')?.click();
+      vi.advanceTimersByTime(1500);
+      fixture.detectChanges();
+      expect(element.querySelectorAll('.planet-card').length).toBe(5);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

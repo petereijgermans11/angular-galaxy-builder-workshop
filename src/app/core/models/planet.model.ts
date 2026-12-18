@@ -17,3 +17,5 @@ export const PLANET_EMOJI: Record<PlanetType, string> = {
   Ice: '🧊',
   Desert: '🏜️',
 };
+
+export type NewPlanet = Omit<Planet, 'id'>;
