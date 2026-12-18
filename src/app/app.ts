@@ -1,9 +1,10 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { PLANET_EMOJI, Planet } from './core/models/planet.model';
+import { Planet } from './core/models/planet.model';
 import { PlanetDetail } from './features/planets/planet-detail/planet-detail';
+import { PlanetList } from './features/planets/planet-list/planet-list';
 
 @Component({
-  imports: [PlanetDetail],
+  imports: [PlanetDetail, PlanetList],
   selector: 'app-root',
   templateUrl: './app.html',
 })
@@ -11,7 +12,6 @@ export class App implements OnInit {
   protected readonly title = signal('Galaxy Builder');
   protected readonly planets = signal<Planet[]>([]);
   protected readonly selectedPlanet = signal<Planet | undefined>(undefined);
-  protected readonly emoji = PLANET_EMOJI;
 
   ngOnInit(): void {
     this.planets.set([
