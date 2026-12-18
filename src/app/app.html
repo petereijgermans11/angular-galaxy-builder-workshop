@@ -3,5 +3,15 @@
 </header>
 
 <main>
-  <p class="muted">Welcome, Commander! Your universe is still empty. Let's change that.</p>
+  <h2>Discovered planets</h2>
+  <ul class="planet-list">
+    @for (planet of planets(); track planet.id) {
+      <li>
+        <span>🪐 {{ planet.name }}</span>
+        <span class="muted">{{ planet.resources }} resources</span>
+      </li>
+    } @empty {
+      <li class="muted">No planets discovered yet!</li>
+    }
+  </ul>
 </main>
