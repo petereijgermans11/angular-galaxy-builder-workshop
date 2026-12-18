@@ -7,7 +7,7 @@
   <ul class="planet-list">
     @for (planet of planets(); track planet.id) {
       <li>
-        <span>🪐 {{ planet.name }}</span>
+        <span>{{ emoji[planet.type] }} {{ planet.name }}</span>
         <span class="muted">{{ planet.resources }} resources</span>
       </li>
     } @empty {
