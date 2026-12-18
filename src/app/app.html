@@ -4,11 +4,12 @@
 
 <main>
   <p class="muted">Welcome, Commander! Your first discovery:</p>
-  <article class="planet-card">
+  <article class="planet-card" [class.life]="hasLife" [title]="'Planet ' + planetName">
     <div class="emoji">🪐</div>
     <h2>{{ planetName }}</h2>
     <p>Type: {{ planetType }}</p>
     <p>Climate: {{ climate }}</p>
     <p>Resources: {{ resources }}</p>
+    <p>Life: {{ hasLife ? 'Yes! 👽' : 'None detected' }}</p>
   </article>
 </main>

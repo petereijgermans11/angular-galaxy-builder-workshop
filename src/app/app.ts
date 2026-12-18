@@ -10,4 +10,5 @@ export class App {
   protected planetType = 'Desert';
   protected climate = 'Dry';
   protected resources = 50;
+  protected hasLife = false;
 }
