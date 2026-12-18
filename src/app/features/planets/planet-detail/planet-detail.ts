@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { PLANET_EMOJI, Planet } from '../../../core/models/planet.model';
 
 @Component({
@@ -7,5 +7,6 @@ import { PLANET_EMOJI, Planet } from '../../../core/models/planet.model';
 })
 export class PlanetDetail {
   readonly planet = input.required<Planet>();
+  readonly remove = output<void>();
   protected readonly emoji = PLANET_EMOJI;
 }

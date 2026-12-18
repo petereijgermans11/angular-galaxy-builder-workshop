@@ -1,4 +1,6 @@
 <h2>Discovered planets</h2>
+<p class="muted">{{ planetCount() }} planets · {{ totalResources() }} resources in total</p>
+
 <app-planet-list
   [planets]="planets()"
   [selectedPlanet]="selectedPlanet()"
@@ -6,5 +8,5 @@
 />
 
 @if (selectedPlanet(); as planet) {
-  <app-planet-detail [planet]="planet" />
+  <app-planet-detail [planet]="planet" (remove)="onPlanetRemoved(planet)" />
 }

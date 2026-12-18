@@ -9,6 +9,8 @@ export interface Planet {
   hasLife: boolean;
 }
 
+export type NewPlanet = Omit<Planet, 'id'>;
+
 export const PLANET_TYPES: PlanetType[] = ['Terrestrial', 'Gas Giant', 'Ice', 'Desert'];
 
 export const PLANET_EMOJI: Record<PlanetType, string> = {

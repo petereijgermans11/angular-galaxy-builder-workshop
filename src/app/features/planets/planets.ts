@@ -1,5 +1,6 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Planet } from '../../core/models/planet.model';
+import { Galaxy } from '../../core/services/galaxy';
 import { PlanetDetail } from './planet-detail/planet-detail';
 import { PlanetList } from './planet-list/planet-list';
 
@@ -8,20 +9,20 @@ import { PlanetList } from './planet-list/planet-list';
   selector: 'app-planets',
   templateUrl: './planets.html',
 })
-export class Planets implements OnInit {
-  protected readonly planets = signal<Planet[]>([]);
-  protected readonly selectedPlanet = signal<Planet | undefined>(undefined);
+export class Planets {
+  private readonly galaxy = inject(Galaxy);
 
-  ngOnInit(): void {
-    this.planets.set([
-      { id: 1, name: 'Earth', type: 'Terrestrial', climate: 'Temperate', resources: 100, hasLife: true },
-      { id: 2, name: 'Mars', type: 'Desert', climate: 'Dry', resources: 50, hasLife: false },
-      { id: 3, name: 'Neptune', type: 'Ice', climate: 'Frozen', resources: 75, hasLife: false },
-      { id: 4, name: 'Jupiter', type: 'Gas Giant', climate: 'Stormy', resources: 90, hasLife: false },
-    ]);
-  }
+  protected readonly planets = this.galaxy.planets;
+  protected readonly planetCount = this.galaxy.planetCount;
+  protected readonly totalResources = this.galaxy.totalResources;
+  protected readonly selectedPlanet = signal<Planet | undefined>(undefined);
 
   protected onPlanetSelected(planet: Planet): void {
     this.selectedPlanet.set(planet);
+  }
+
+  protected onPlanetRemoved(planet: Planet): void {
+    this.galaxy.removePlanet(planet.id);
+    this.selectedPlanet.set(undefined);
   }
 }
