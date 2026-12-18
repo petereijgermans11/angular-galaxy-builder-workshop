@@ -14,4 +14,13 @@ describe('App', () => {
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).querySelector('h2')?.textContent).toContain('Mars');
   });
+
+  it('should change the planet when the button is clicked', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    element.querySelector('button')?.click();
+    await fixture.whenStable();
+    expect(element.querySelector('h2')?.textContent).toContain('Jupiter');
+  });
 });
