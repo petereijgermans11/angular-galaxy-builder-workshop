@@ -32,10 +32,10 @@ ng generate service core/services/galaxy
 
 ## Restore backup
 
-Every solution in `solutions/NN - name/app` is a full `src/app`. To jump to a step:
+Every solution in `solutions-advanced/NN - name/app` is a full `src/app`. To jump to a step:
 
 ```bash
-./scripts/use-solution.sh 05
+./scripts/use-solution.sh --advanced 05
 ```
 
 Your own work is saved to `src/app.backup-<timestamp>`.

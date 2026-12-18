@@ -7,27 +7,31 @@ from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
 
-from steps import INTRO, STEPS
+import steps as main_track
+import steps_advanced as adv_track
 
 ROOT = Path(__file__).resolve().parents[2]
 BG, PURPLE, CYAN = RGBColor(0x08, 0x0D, 0x1E), RGBColor(0x8B, 0x5C, 0xF6), RGBColor(0x22, 0xD3, 0xEE)
 WHITE, MUTED, GREEN, PANEL = RGBColor(0xF1, 0xF5, 0xF9), RGBColor(0x94, 0xA3, 0xB8), RGBColor(0x4A, 0xDE, 0x80), RGBColor(0x14, 0x1B, 0x38)
 MAX_CODE_LINES = 20
+CFG = {}
 
 
 def sol_dir(n):
-    return next(ROOT.glob(f"solutions/{n:02d} - *")) / "app"
+    found = list(ROOT.glob(f"{CFG['solutions']}/{n:02d} - *"))
+    return found[0] / "app" if found else None
 
 
 def read(n, rel):
-    p = sol_dir(n) / rel if n >= 1 else None
+    d = sol_dir(n)
+    p = d / rel if d else None
     return p.read_text().splitlines() if p and p.exists() else None
 
 
 def code_window(n, rel, limit=MAX_CODE_LINES):
     """Return list of (line, is_new) limited to the changed region."""
     now = read(n, rel) or []
-    before = set(read(n - 1, rel) or []) if n > 1 else set()
+    before = set(read(n - 1, rel) or [])
     flags = [(l, l.strip() != "" and l not in before) for l in now]
     if not before:
         flags = [(l, True) for l, _ in flags]
@@ -65,8 +69,8 @@ def md_for(step):
             "## Common mistakes", ""]
     out += [f"- {m}" for m in step["mistakes"]]
     out += ["", "## Stuck?", "",
-            f"```bash\n./scripts/use-solution.sh {n:02d}\n```", "",
-            f"Reference solution: `solutions/{folder}/`. Slides: `slides/{folder}.pptx`.", ""]
+            f"```bash\n./scripts/use-solution.sh {CFG['flag']}{n:02d}\n```", "",
+            f"Reference solution: `{CFG['solutions']}/{folder}/`. Slides: `{CFG['slides']}/{folder}.pptx`.", ""]
     return "\n".join(out), folder
 
 
@@ -155,12 +159,12 @@ def add_step(prs, step):
 
     s = base(prs, f"Step {n} · watch out", "Common mistakes & fallback")
     bullets(s, step["mistakes"], 0.6, 1.9, 12, 22)
-    text(s, f"Stuck?  ./scripts/use-solution.sh {n:02d}", 0.6, 5.8, 12, 0.6, 24, CYAN, font="Courier New")
+    text(s, f"Stuck?  ./scripts/use-solution.sh {CFG['flag']}{n:02d}", 0.6, 5.8, 12, 0.6, 24, CYAN, font="Courier New")
 
 
-def intro_deck(prs):
+def intro_deck(prs, INTRO, STEPS):
     s = base(prs, "Workshop", INTRO["title"], "Welcome. Explain the three levels and the schedule.")
-    text(s, "Build something visible first, then add one concept at a time.", 0.6, 2.2, 12, 1, 26, MUTED)
+    text(s, INTRO.get("subtitle", "Build something visible first, then add one concept at a time."), 0.6, 2.2, 12, 1, 26, MUTED)
     s = base(prs, "How it works", "Three levels per assignment")
     y = 2.0
     for name, desc in INTRO["levels"]:
@@ -174,20 +178,29 @@ def intro_deck(prs):
     bullets(s, rows[half:], 6.9, 1.8, 6, 16)
 
 
-def main():
-    (ROOT / "slides").mkdir(exist_ok=True)
-    (ROOT / "exercises").mkdir(exist_ok=True)
-    combined = new_prs(); intro_deck(combined)
-    for step in STEPS:
+def build_track(track, solutions, exercises, slides, flag, combined_name):
+    CFG.update(solutions=solutions, slides=slides, flag=flag)
+    (ROOT / slides).mkdir(exist_ok=True)
+    (ROOT / exercises).mkdir(exist_ok=True)
+    combined = new_prs(); intro_deck(combined, track.INTRO, track.STEPS)
+    for step in track.STEPS:
         md, folder = md_for(step)
-        d = ROOT / "exercises" / folder
+        d = ROOT / exercises / folder
         d.mkdir(parents=True, exist_ok=True)
+        for old in d.glob("assignment[0-9]*.md"):
+            old.unlink()
         (d / "assignment.md").write_text(md)
         prs = new_prs(); add_step(prs, step)
-        prs.save(ROOT / "slides" / f"{folder}.pptx")
+        prs.save(ROOT / slides / f"{folder}.pptx")
         add_step(combined, step)
-    combined.save(ROOT / "slides" / "00 - galaxy-builder-complete.pptx")
-    print("generated", len(STEPS), "steps")
+    combined.save(ROOT / slides / combined_name)
+    print("generated", len(track.STEPS), "steps in", exercises)
+
+
+def main():
+    build_track(main_track, "solutions", "exercises", "slides", "", "00 - galaxy-builder-complete.pptx")
+    build_track(adv_track, "solutions-advanced", "exercises-advanced", "slides-advanced", "--advanced ",
+                "00 - galaxy-builder-advanced-complete.pptx")
 
 
 if __name__ == "__main__":

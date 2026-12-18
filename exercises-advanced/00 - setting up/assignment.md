@@ -34,4 +34,4 @@ Assignment 0: Setting up
 **Bonus**:
  - Change the primary color `--primary` in `styles.scss` and see what happens to the buttons.
 
-**Behind?** `./scripts/use-solution.sh 00`
+**Behind?** `./scripts/use-solution.sh --advanced 00`

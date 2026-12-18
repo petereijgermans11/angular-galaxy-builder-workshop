@@ -4,7 +4,7 @@ Assignment 15: The Galaxy Builder Challenge
 > ## Make it yours: build the coolest universe and demo it
 
 **Steps**:
- - Pick **at least three** challenges (or invent your own). Start from your own app or `./scripts/use-solution.sh final`.
+ - Pick **at least three** challenges (or invent your own). Start from your own app or `./scripts/use-solution.sh --advanced final`.
 
 | Challenge | Technique |
 | --- | --- |

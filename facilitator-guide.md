@@ -34,6 +34,10 @@ Steps 16–24 are the second half day / self-study. Timings per step are in `sli
  - Step 21: `timer` → `map` → `finalize`; explain "state = signal, events over time = RxJS".
  - Step 22–24 are short: custom validator, `:id` in the URL, and optional `httpResource` (step 24 can be skipped).
 
+## Advanced track
+ - `exercises-advanced/` + `slides-advanced/`: 14 steps, same three levels. Use it for participants who know the basics, or as a second session.
+ - Restore with `./scripts/use-solution.sh --advanced NN`.
+
 ## Pitfalls
  - Forgetting `()` when reading a signal.
  - Mutating arrays in place (`push`) instead of creating a new array.
