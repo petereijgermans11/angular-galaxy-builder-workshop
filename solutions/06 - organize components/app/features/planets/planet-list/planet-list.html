@@ -1,0 +1,16 @@
+<div class="planet-grid">
+  @for (planet of planets(); track planet.id) {
+    <article
+      class="planet-card"
+      [class.selected]="planet.id === selectedPlanet()?.id"
+      (click)="planetSelected.emit(planet)"
+    >
+      <div class="emoji">{{ emoji[planet.type] }}</div>
+      <h3>{{ planet.name }}</h3>
+      <span class="badge">{{ planet.type }}</span>
+      <p class="muted">{{ planet.climate }} · {{ planet.resources }} resources</p>
+    </article>
+  } @empty {
+    <p class="muted">No planets discovered yet!</p>
+  }
+</div>

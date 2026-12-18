@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "cinequest-workshop": {
+    "galaxy-builder-workshop": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -61,10 +61,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "cinequest-workshop:build:production"
+              "buildTarget": "galaxy-builder-workshop:build:production"
             },
             "development": {
-              "buildTarget": "cinequest-workshop:build:development"
+              "buildTarget": "galaxy-builder-workshop:build:development"
             }
           },
           "defaultConfiguration": "development"

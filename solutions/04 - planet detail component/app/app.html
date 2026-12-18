@@ -1,0 +1,22 @@
+<header class="app-header">
+  <h1>🌌 {{ title() }}</h1>
+</header>
+
+<main>
+  <h2>Discovered planets</h2>
+  <ul class="planet-list">
+    @for (planet of planets(); track planet.id) {
+      <li>
+        <span>{{ emoji[planet.type] }} {{ planet.name }}</span>
+        <span class="muted">{{ planet.resources }} resources</span>
+        <button class="secondary" (click)="onPlanetSelected(planet)">view..</button>
+      </li>
+    } @empty {
+      <li class="muted">No planets discovered yet!</li>
+    }
+  </ul>
+
+  @if (selectedPlanet(); as planet) {
+    <app-planet-detail [planet]="planet" />
+  }
+</main>

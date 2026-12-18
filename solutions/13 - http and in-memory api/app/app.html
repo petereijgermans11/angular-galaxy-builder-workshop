@@ -1,0 +1,13 @@
+<header class="app-header">
+  <h1>🌌 {{ title() }}</h1>
+  <nav>
+    <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page">Dashboard</a>
+    <a routerLink="/planets" routerLinkActive="active" ariaCurrentWhenActive="page">Planets</a>
+    <a routerLink="/create" routerLinkActive="active" ariaCurrentWhenActive="page">Create</a>
+    <a routerLink="/discover" routerLinkActive="active" ariaCurrentWhenActive="page">Discover</a>
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>

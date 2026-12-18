@@ -1,0 +1,36 @@
+<h2>Space discovery 🚀</h2>
+
+<section class="panel scanner">
+  <div class="radar" [class.scanning]="scanning()">📡</div>
+  <p>
+    @if (scanning()) {
+      Scanning the galaxy...
+    } @else {
+      Send out a probe and see what it finds.
+    }
+  </p>
+  <button (click)="scan()" [disabled]="scanning()">
+    @if (scanning()) {
+      Scanning...
+    } @else {
+      🚀 Discover a new planet
+    }
+  </button>
+</section>
+
+@if (discoveries().length > 0) {
+  <h3 style="margin-top: 24px">Your discoveries this session</h3>
+  <ul class="planet-list">
+    @for (planet of discoveries(); track $index) {
+      <li>
+        <span>{{ emoji[planet.type] }} {{ planet.name }}</span>
+        <span class="muted">
+          {{ planet.type }} · {{ planet.resources }} resources
+          @if (planet.hasLife) {
+            · 👽 life!
+          }
+        </span>
+      </li>
+    }
+  </ul>
+}

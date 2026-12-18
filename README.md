@@ -1,59 +1,70 @@
-# CinequestWorkshop
+# 🌌 Galaxy Builder — Angular Workshop
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+**Build your own universe with modern Angular.**
 
-## Development server
+You build one app during the whole workshop: an interactive space-exploration app where you
+browse planets, search and filter them, create new worlds, scan the galaxy for new discoveries
+and watch your statistics grow.
 
-To start a local development server, run:
+## What you learn
 
-```bash
-ng serve
-```
+| Angular topic | In Galaxy Builder |
+| --- | --- |
+| Standalone components, `@for` / `@if` / `@switch` / `@empty` | Planet cards |
+| `input()` / `output()` | Planet list ↔ planet detail |
+| Services + `inject()` | The `Galaxy` service |
+| Signals, `computed()`, `asReadonly()` | State, search, filter, statistics |
+| Routing (lazy, params, input binding) | Dashboard, Planets, Create, Discover |
+| Reactive Forms | Planet Creator |
+| RxJS | Discovery (`timer`, `map`, `switchMap`, `finalize`) |
+| HttpClient | In-memory API |
+| Unit tests | Service and component tests (vitest) |
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Programme (half a day)
 
-## Code scaffolding
+| Time | Part | Assignments |
+| --- | --- | --- |
+| 13:00 | Introduction | 0 |
+| 13:15 | Setup & components | 1 – 6 |
+| 13:45 | Signals & state | 7 – 8 |
+| 14:25 | Break ☕ | |
+| 14:35 | Routing & Reactive Forms | 9 – 11 |
+| 15:10 | RxJS & HTTP | 12 – 14 |
+| 15:40 | Challenge & demo | 15 |
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Getting started
 
 ```bash
-ng test
+npm install
+npm start          # http://localhost:4200
+npm test
 ```
 
-## Running end-to-end tests
+You need Node.js 22+ and an editor (WebStorm / VS Code).
 
-For end-to-end (e2e) testing, run:
+## How the repo is organised
+
+```
+exercises/     the assignments, one folder per step (start at 00)
+solutions/     a complete, working src/app for every step
+scripts/       use-solution.sh
+src/           your workspace — src/app starts as an empty Angular app
+```
+
+Every assignment builds on the previous one. Stuck, or behind? Jump to the solution of the
+previous step:
 
 ```bash
-ng e2e
+./scripts/use-solution.sh 06      # src/app = solution of assignment 06
+./scripts/use-solution.sh final   # the finished app
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Your own work is moved to `src/app.backup-<timestamp>` — nothing gets lost.
+Git tags `step-00 … step-14` and `final` contain the same solutions (`git checkout step-06`).
 
-## Additional Resources
+The global neon theme (`src/styles.scss`) and all dependencies are already in place, so you
+can focus on Angular, not on CSS.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Trainers
+
+See [facilitator-guide.md](facilitator-guide.md).
