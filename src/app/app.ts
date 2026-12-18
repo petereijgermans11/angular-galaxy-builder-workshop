@@ -1,8 +1,10 @@
 import { Component, computed, signal } from '@angular/core';
 import { PLANET_EMOJI, PLANET_TYPES, Planet, PlanetType } from './core/models/planet.model';
 import { randomPlanet } from './core/planet-generator';
+import { PlanetCard } from './features/planets/planet-card/planet-card';
 
 @Component({
+  imports: [PlanetCard],
   selector: 'app-root',
   templateUrl: './app.html',
 })

@@ -1,0 +1,8 @@
+<article class="planet-card" [class.life]="planet().hasLife">
+  <div class="emoji">{{ emoji[planet().type] }}</div>
+  <h3>{{ planet().name }}</h3>
+  <p>Type: {{ planet().type }}</p>
+  <p>Climate: {{ planet().climate }}</p>
+  <p>Resources: {{ planet().resources }}</p>
+  <p>Life: {{ planet().hasLife ? 'Yes! 👽' : 'None detected' }}</p>
+</article>

@@ -20,7 +20,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    element.querySelector<HTMLButtonElement>('.planet-card button.danger')?.click();
+    element.querySelector<HTMLButtonElement>('.actions button.danger')?.click();
     await fixture.whenStable();
     expect(element.querySelectorAll('.planet-card').length).toBe(3);
   });
@@ -32,7 +32,7 @@ describe('App', () => {
     const values = () => Array.from(element.querySelectorAll('.stat-card .value')).map((e) => e.textContent);
     expect(values()).toEqual(['4', '315', '1']);
 
-    element.querySelector<HTMLButtonElement>('.planet-card button.danger')?.click();
+    element.querySelector<HTMLButtonElement>('.actions button.danger')?.click();
     await fixture.whenStable();
     expect(values()).toEqual(['3', '215', '0']);
   });
@@ -63,7 +63,7 @@ describe('App', () => {
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('.panel')).toBeNull();
-    element.querySelector<HTMLButtonElement>('.planet-card button.secondary')?.click();
+    element.querySelector<HTMLButtonElement>('.actions button.secondary')?.click();
     await fixture.whenStable();
     expect(element.querySelector('.panel')?.textContent).toContain('Earth');
   });

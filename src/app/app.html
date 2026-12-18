@@ -34,18 +34,13 @@
 
   <div class="planet-grid">
     @for (planet of filteredPlanets(); track planet.id) {
-      <article class="planet-card" [class.life]="planet.hasLife">
-        <div class="emoji">{{ emoji[planet.type] }}</div>
-        <h3>{{ planet.name }}</h3>
-        <p>Type: {{ planet.type }}</p>
-        <p>Climate: {{ planet.climate }}</p>
-        <p>Resources: {{ planet.resources }}</p>
-        <p>Life: {{ planet.hasLife ? 'Yes! 👽' : 'None detected' }}</p>
+      <div>
+        <app-planet-card [planet]="planet" />
         <div class="actions">
           <button class="secondary" (click)="selectPlanet(planet)">View</button>
           <button class="danger" (click)="removePlanet(planet.id)">Remove</button>
         </div>
-      </article>
+      </div>
     } @empty {
       <p class="muted">No planets match your search.</p>
     }

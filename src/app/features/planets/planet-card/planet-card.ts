@@ -1,0 +1,11 @@
+import { Component, input } from '@angular/core';
+import { PLANET_EMOJI, Planet } from '../../../core/models/planet.model';
+
+@Component({
+  selector: 'app-planet-card',
+  templateUrl: './planet-card.html',
+})
+export class PlanetCard {
+  readonly planet = input.required<Planet>();
+  protected emoji = PLANET_EMOJI;
+}
