@@ -8,6 +8,7 @@ import { PLANET_EMOJI, Planet } from './core/models/planet.model';
 export class App {
   protected title = 'Galaxy Builder';
   protected emoji = PLANET_EMOJI;
+  protected selectedPlanet: Planet | undefined;
 
   protected planets: Planet[] = [
     { id: 1, name: 'Earth', type: 'Terrestrial', climate: 'Temperate', resources: 100, hasLife: true },
@@ -18,5 +19,12 @@ export class App {
 
   protected removePlanet(id: number): void {
     this.planets = this.planets.filter((planet) => planet.id !== id);
+    if (this.selectedPlanet?.id === id) {
+      this.selectedPlanet = undefined;
+    }
+  }
+
+  protected selectPlanet(planet: Planet): void {
+    this.selectedPlanet = planet;
   }
 }

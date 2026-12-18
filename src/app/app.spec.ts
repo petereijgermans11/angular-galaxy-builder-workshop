@@ -20,8 +20,18 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    element.querySelector<HTMLButtonElement>('.planet-card button')?.click();
+    element.querySelector<HTMLButtonElement>('.planet-card button.danger')?.click();
     await fixture.whenStable();
     expect(element.querySelectorAll('.planet-card').length).toBe(3);
+  });
+
+  it('should show details of the selected planet', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.panel')).toBeNull();
+    element.querySelector<HTMLButtonElement>('.planet-card button.secondary')?.click();
+    await fixture.whenStable();
+    expect(element.querySelector('.panel')?.textContent).toContain('Earth');
   });
 });
