@@ -25,4 +25,20 @@ describe('Galaxy', () => {
     galaxy.removePlanet(first.id);
     expect(galaxy.planets().some((planet) => planet.id === first.id)).toBe(false);
   });
+
+  it('counts the living worlds', () => {
+    const before = galaxy.livingWorlds();
+    galaxy.addPlanet({ name: 'Gaia', type: 'Terrestrial', climate: 'Lush', resources: 5, hasLife: true });
+    expect(galaxy.livingWorlds()).toBe(before + 1);
+  });
+
+  it('finds the richest planet', () => {
+    galaxy.addPlanet({ name: 'Midas', type: 'Desert', climate: 'Golden', resources: 999, hasLife: false });
+    expect(galaxy.richestPlanet()?.name).toBe('Midas');
+  });
+
+  it('groups the planets by type', () => {
+    const total = galaxy.planetsByType().reduce((sum, group) => sum + group.count, 0);
+    expect(total).toBe(galaxy.planetCount());
+  });
 });

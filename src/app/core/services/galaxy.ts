@@ -1,5 +1,5 @@
 import { Service, computed, signal } from '@angular/core';
-import { NewPlanet, Planet } from '../models/planet.model';
+import { NewPlanet, PLANET_TYPES, Planet } from '../models/planet.model';
 
 @Service()
 export class Galaxy {
@@ -16,6 +16,24 @@ export class Galaxy {
 
   readonly totalResources = computed(() =>
     this.planets().reduce((total, planet) => total + planet.resources, 0),
+  );
+
+  readonly livingWorlds = computed(() => this.planets().filter((planet) => planet.hasLife).length);
+
+  readonly typeCount = computed(() => new Set(this.planets().map((planet) => planet.type)).size);
+
+  readonly richestPlanet = computed(() =>
+    this.planets().reduce<Planet | undefined>(
+      (best, planet) => (!best || planet.resources > best.resources ? planet : best),
+      undefined,
+    ),
+  );
+
+  readonly planetsByType = computed(() =>
+    PLANET_TYPES.map((type) => ({
+      type,
+      count: this.planets().filter((planet) => planet.type === type).length,
+    })),
   );
 
   addPlanet(newPlanet: NewPlanet): void {

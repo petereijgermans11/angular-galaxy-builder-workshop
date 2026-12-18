@@ -1,2 +1,38 @@
 <h2>Welcome, Commander! 🚀</h2>
-<p class="muted">Your galaxy statistics will appear here soon.</p>
+
+<section class="stats">
+  <article class="stat-card">
+    <div class="value">{{ galaxy.planetCount() }}</div>
+    <div class="label">Discovered planets</div>
+  </article>
+  <article class="stat-card">
+    <div class="value">{{ galaxy.totalResources() }}</div>
+    <div class="label">Total resources</div>
+  </article>
+  <article class="stat-card">
+    <div class="value">{{ galaxy.livingWorlds() }}</div>
+    <div class="label">Worlds with life 👽</div>
+  </article>
+  <article class="stat-card">
+    <div class="value">{{ galaxy.typeCount() }}</div>
+    <div class="label">Different planet types</div>
+  </article>
+</section>
+
+<section class="panel" style="margin-top: 24px">
+  <h3>Your universe by type</h3>
+  <ul class="planet-list">
+    @for (group of galaxy.planetsByType(); track group.type) {
+      <li>
+        <span>{{ emoji[group.type] }} {{ group.type }}</span>
+        <span class="badge">{{ group.count }}</span>
+      </li>
+    }
+  </ul>
+
+  @if (galaxy.richestPlanet(); as richest) {
+    <p>
+      💎 Richest planet: <strong>{{ richest.name }}</strong> ({{ richest.resources }} resources)
+    </p>
+  }
+</section>
