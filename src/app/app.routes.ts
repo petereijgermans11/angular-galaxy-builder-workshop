@@ -29,5 +29,10 @@ export const routes: Routes = [
     title: 'Space discovery',
     loadComponent: () => import('./features/discovery/discovery').then((m) => m.Discovery),
   },
+  {
+    path: 'import',
+    title: 'Import planets',
+    loadComponent: () => import('./features/import/import').then((m) => m.Import),
+  },
   { path: '**', redirectTo: 'dashboard' },
 ];
