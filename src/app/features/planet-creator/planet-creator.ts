@@ -1,6 +1,7 @@
-import { Component, output, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, max, min, minLength, required } from '@angular/forms/signals';
 import { NewPlanet, PLANET_TYPES } from '../../core/models/planet.model';
+import { Galaxy } from '../../core/services/galaxy';
 
 const emptyPlanet = (): NewPlanet => ({
   name: '',
@@ -16,7 +17,7 @@ const emptyPlanet = (): NewPlanet => ({
   templateUrl: './planet-creator.html',
 })
 export class PlanetCreator {
-  readonly created = output<NewPlanet>();
+  private galaxy = inject(Galaxy);
 
   protected planetTypes = PLANET_TYPES;
   protected createdPlanet = signal<string | undefined>(undefined);
@@ -37,7 +38,7 @@ export class PlanetCreator {
       submission: {
         action: async () => {
           const planet = this.model();
-          this.created.emit(planet);
+          this.galaxy.addPlanet(planet);
           this.createdPlanet.set(planet.name);
           this.planetForm().reset(emptyPlanet());
         },
