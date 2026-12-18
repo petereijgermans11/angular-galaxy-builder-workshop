@@ -3,15 +3,20 @@
 </header>
 
 <main>
-  <p class="muted">Welcome, Commander! Your first discovery:</p>
-  <article class="planet-card" [class.life]="hasLife" [title]="'Planet ' + planetName">
-    <div class="emoji">🪐</div>
-    <h2>{{ planetName }}</h2>
-    <p>Type: {{ planetType }}</p>
-    <p>Climate: {{ climate }}</p>
-    <p>Resources: {{ resources }}</p>
-    <p>Life: {{ hasLife ? 'Yes! 👽' : 'None detected' }}</p>
-  </article>
+  <h2>Discovered planets</h2>
 
-  <button (click)="changePlanet()">🚀 Discover another planet</button>
+  <div class="planet-grid">
+    @for (planet of planets; track planet.id) {
+      <article class="planet-card" [class.life]="planet.hasLife">
+        <div class="emoji">🪐</div>
+        <h3>{{ planet.name }}</h3>
+        <p>Type: {{ planet.type }}</p>
+        <p>Climate: {{ planet.climate }}</p>
+        <p>Resources: {{ planet.resources }}</p>
+        <p>Life: {{ planet.hasLife ? 'Yes! 👽' : 'None detected' }}</p>
+      </article>
+    } @empty {
+      <p class="muted">No planets discovered yet!</p>
+    }
+  </div>
 </main>
