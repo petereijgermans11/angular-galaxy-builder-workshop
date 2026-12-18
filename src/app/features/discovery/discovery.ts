@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize, map, timer } from 'rxjs';
-import { NewPlanet, PLANET_EMOJI, PLANET_TYPES } from '../../core/models/planet.model';
+import { finalize, map, switchMap, timer } from 'rxjs';
+import { NewPlanet, PLANET_EMOJI, PLANET_TYPES, Planet } from '../../core/models/planet.model';
 import { Galaxy } from '../../core/services/galaxy';
 
 const NAMES = ['Kepler-22b', 'Pandora', 'Nexus', 'Zorion', 'Atlantis', 'Vulcan', 'Solaris', 'Hoth'];
@@ -31,7 +31,7 @@ export class Discovery {
 
   protected readonly emoji = PLANET_EMOJI;
   protected readonly scanning = signal(false);
-  protected readonly discoveries = signal<NewPlanet[]>([]);
+  protected readonly discoveries = signal<Planet[]>([]);
 
   protected scan(): void {
     if (this.scanning()) {
@@ -42,12 +42,10 @@ export class Discovery {
     timer(1500)
       .pipe(
         map(() => randomPlanet()),
+        switchMap((planet) => this.galaxy.addPlanet(planet)),
         finalize(() => this.scanning.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((planet) => {
-        this.galaxy.addPlanet(planet);
-        this.discoveries.update((found) => [planet, ...found]);
-      });
+      .subscribe((planet) => this.discoveries.update((found) => [planet, ...found]));
   }
 }

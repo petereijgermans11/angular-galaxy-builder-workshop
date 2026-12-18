@@ -30,8 +30,9 @@ export class PlanetCreator {
     }
 
     const planet: NewPlanet = this.form.getRawValue();
-    this.galaxy.addPlanet(planet);
-    this.createdPlanet.set(planet.name);
-    this.form.reset();
+    this.galaxy.addPlanet(planet).subscribe((created) => {
+      this.createdPlanet.set(created.name);
+      this.form.reset();
+    });
   }
 }

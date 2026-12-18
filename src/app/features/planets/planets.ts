@@ -15,6 +15,8 @@ export class Planets {
   protected readonly planetTypes = PLANET_TYPES;
   protected readonly planetCount = this.galaxy.planetCount;
   protected readonly totalResources = this.galaxy.totalResources;
+  protected readonly loading = this.galaxy.loading;
+  protected readonly error = this.galaxy.error;
 
   protected readonly searchTerm = signal('');
   protected readonly typeFilter = signal<PlanetType | 'All'>('All');
@@ -42,7 +44,10 @@ export class Planets {
   }
 
   protected onPlanetRemoved(planet: Planet): void {
-    this.galaxy.removePlanet(planet.id);
-    this.selectedPlanet.set(undefined);
+    this.galaxy.removePlanet(planet.id).subscribe(() => this.selectedPlanet.set(undefined));
+  }
+
+  protected reload(): void {
+    this.galaxy.load();
   }
 }

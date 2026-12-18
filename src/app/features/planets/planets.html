@@ -1,24 +1,34 @@
 <h2>Discovered planets</h2>
-<p class="muted">
-  Showing {{ filteredPlanets().length }} of {{ planetCount() }} planets · {{ totalResources() }} resources in total
-</p>
 
-<div class="toolbar">
-  <input type="search" placeholder="Search by name..." aria-label="Search planets" (input)="onSearch($event)" />
-  <select aria-label="Filter by type" (change)="onTypeChange($event)">
-    <option value="All">All types</option>
-    @for (type of planetTypes; track type) {
-      <option [value]="type">{{ type }}</option>
-    }
-  </select>
-</div>
+@if (loading()) {
+  <p class="muted">Loading planets from the galaxy... 📡</p>
+} @else if (error(); as message) {
+  <div class="panel">
+    <p class="error">{{ message }}</p>
+    <button (click)="reload()">Try again</button>
+  </div>
+} @else {
+  <p class="muted">
+    Showing {{ filteredPlanets().length }} of {{ planetCount() }} planets · {{ totalResources() }} resources in total
+  </p>
 
-<app-planet-list
-  [planets]="filteredPlanets()"
-  [selectedPlanet]="selectedPlanet()"
-  (planetSelected)="onPlanetSelected($event)"
-/>
+  <div class="toolbar">
+    <input type="search" placeholder="Search by name..." aria-label="Search planets" (input)="onSearch($event)" />
+    <select aria-label="Filter by type" (change)="onTypeChange($event)">
+      <option value="All">All types</option>
+      @for (type of planetTypes; track type) {
+        <option [value]="type">{{ type }}</option>
+      }
+    </select>
+  </div>
 
-@if (selectedPlanet(); as planet) {
-  <app-planet-detail [planet]="planet" (remove)="onPlanetRemoved(planet)" />
+  <app-planet-list
+    [planets]="filteredPlanets()"
+    [selectedPlanet]="selectedPlanet()"
+    (planetSelected)="onPlanetSelected($event)"
+  />
+
+  @if (selectedPlanet(); as planet) {
+    <app-planet-detail [planet]="planet" (remove)="onPlanetRemoved(planet)" />
+  }
 }

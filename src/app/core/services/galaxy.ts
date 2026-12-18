@@ -1,16 +1,20 @@
-import { Service, computed, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Service, computed, inject, signal } from '@angular/core';
+import { Observable, finalize, retry, tap } from 'rxjs';
 import { NewPlanet, PLANET_TYPES, Planet } from '../models/planet.model';
 
 @Service()
 export class Galaxy {
-  private readonly _planets = signal<Planet[]>([
-    { id: 1, name: 'Earth', type: 'Terrestrial', climate: 'Temperate', resources: 100, hasLife: true },
-    { id: 2, name: 'Mars', type: 'Desert', climate: 'Dry', resources: 50, hasLife: false },
-    { id: 3, name: 'Neptune', type: 'Ice', climate: 'Frozen', resources: 75, hasLife: false },
-    { id: 4, name: 'Jupiter', type: 'Gas Giant', climate: 'Stormy', resources: 90, hasLife: false },
-  ]);
+  private readonly http = inject(HttpClient);
+  private readonly planetsUrl = 'api/planets';
+
+  private readonly _planets = signal<Planet[]>([]);
+  private readonly _loading = signal(false);
+  private readonly _error = signal<string | undefined>(undefined);
 
   readonly planets = this._planets.asReadonly();
+  readonly loading = this._loading.asReadonly();
+  readonly error = this._error.asReadonly();
 
   readonly planetCount = computed(() => this.planets().length);
 
@@ -36,12 +40,35 @@ export class Galaxy {
     })),
   );
 
-  addPlanet(newPlanet: NewPlanet): void {
-    const nextId = Math.max(0, ...this.planets().map((planet) => planet.id)) + 1;
-    this._planets.update((planets) => [...planets, { ...newPlanet, id: nextId }]);
+  constructor() {
+    this.load();
   }
 
-  removePlanet(id: number): void {
-    this._planets.update((planets) => planets.filter((planet) => planet.id !== id));
+  load(): void {
+    this._loading.set(true);
+    this._error.set(undefined);
+
+    this.http
+      .get<Planet[]>(this.planetsUrl)
+      .pipe(
+        retry(1),
+        finalize(() => this._loading.set(false)),
+      )
+      .subscribe({
+        next: (planets) => this._planets.set(planets),
+        error: () => this._error.set('Could not reach the galaxy. Please try again.'),
+      });
+  }
+
+  addPlanet(newPlanet: NewPlanet): Observable<Planet> {
+    return this.http
+      .post<Planet>(this.planetsUrl, newPlanet)
+      .pipe(tap((created) => this._planets.update((planets) => [...planets, created])));
+  }
+
+  removePlanet(id: number): Observable<void> {
+    return this.http
+      .delete<void>(`${this.planetsUrl}/${id}`)
+      .pipe(tap(() => this._planets.update((planets) => planets.filter((planet) => planet.id !== id))));
   }
 }
