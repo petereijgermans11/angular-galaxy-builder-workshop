@@ -140,6 +140,9 @@ Running it again switches back to the code you just left.
 `slides/build/` holds the generator (`python slides/build/build.py`, needs `python-pptx`).
 Content lives in `slides/build/steps.py` (main) and `steps_advanced.py` (advanced); it produces both the slides and the assignment markdown,
 with code pulled from the real solutions (new lines in green). Speaker notes contain the *why*.
+Each step includes a concept slide before Follow along. Edit the explanations and diagrams in
+`slides/build/concepts.py`; the hand-authored property-binding comparison is preserved as the
+editable template `slides/build/property-binding-concept.pptx`.
 Run `python slides/build/build.py --advanced` to rebuild only the continuation.
 Advanced code is paginated rather than cut off.
 

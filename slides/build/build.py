@@ -2,13 +2,15 @@
 import re
 import argparse
 import textwrap
+from copy import deepcopy
 from pathlib import Path
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.text import PP_ALIGN
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.util import Inches, Pt
 
+import concepts
 import steps as main_track
 import steps_advanced as adv_track
 
@@ -124,6 +126,59 @@ def bullets(s, items, x, y, w, size=20, color=WHITE, numbered=False):
     return tb
 
 
+def diagram_box(s, label, x, y, w, h):
+    box = s.shapes.add_shape(1, Inches(x), Inches(y), Inches(w), Inches(h))
+    box.fill.solid(); box.fill.fore_color.rgb = PANEL
+    box.line.color.rgb = PURPLE
+    tf = box.text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    tf.margin_left = tf.margin_right = Inches(0.08)
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.CENTER
+    r = p.add_run(); r.text = label
+    r.font.size, r.font.bold, r.font.color.rgb = Pt(15), True, WHITE
+
+
+def concept_slide(prs, step):
+    n = step["n"]
+    entry = (concepts.ADVANCED if CFG["flag"] else concepts.MAIN)[n]
+    if entry is None:
+        # Preserve the existing hand-authored comparison as an editable slide.
+        original = Presentation(ROOT / "slides/build/property-binding-concept.pptx").slides[0]
+        s = prs.slides.add_slide(prs.slide_layouts[6])
+        s.background.fill.solid()
+        s.background.fill.fore_color.rgb = original.background.fill.fore_color.rgb
+        for shape in original.shapes:
+            s.shapes._spTree.insert_element_before(deepcopy(shape.element), "p:extLst")
+        s.notes_slide.notes_text_frame.text = original.notes_slide.notes_text_frame.text
+        return
+
+    what, why, diagram_title, nodes, takeaway = entry
+    s = base(prs, f"Step {n} · concept", step["title"], f"WHAT: {what}\nWHY: {why}\n{takeaway}")
+    text(s, "WHAT IS IT?", 0.65, 1.85, 5, 0.4, 15, CYAN, bold=True)
+    text(s, what, 0.65, 2.25, 4.65, 1.3, 21, WHITE)
+    text(s, "WHY USE IT?", 0.65, 4.0, 5, 0.4, 15, CYAN, bold=True)
+    text(s, why, 0.65, 4.4, 4.65, 1.5, 21, WHITE)
+    text(s, diagram_title.upper(), 5.65, 1.85, 7, 0.4, 15, CYAN, bold=True)
+
+    if not CFG["flag"] and n == 16:
+        diagram_box(s, nodes[0], 8.0, 2.35, 2.0, 0.65)
+        diagram_box(s, nodes[1], 8.0, 3.5, 2.0, 0.65)
+        diagram_box(s, nodes[2], 6.25, 4.8, 2.3, 0.7)
+        diagram_box(s, nodes[3], 9.45, 4.8, 2.3, 0.7)
+        text(s, "↓", 8.75, 2.97, 0.5, 0.5, 24, CYAN)
+        text(s, "↙         ↘", 7.65, 4.15, 3.0, 0.5, 24, CYAN)
+    else:
+        for i, node in enumerate(nodes):
+            x = 5.65 + i * 2.35
+            diagram_box(s, node, x, 3.0, 1.9, 1.35)
+            if i < len(nodes) - 1:
+                arrow = text(s, "→", x + 1.94, 3.38, 0.4, 0.45, 20, CYAN, bold=True)
+                arrow.text_frame.margin_left = arrow.text_frame.margin_right = 0
+    text(s, takeaway, 5.65, 5.85, 6.85, 0.95, 17, MUTED)
+
+
 def code_slide(prs, step, rel, notes):
     if CFG["flag"]:
         now = read(step["n"], rel)
@@ -171,6 +226,8 @@ def add_step(prs, step):
     text(s, step["goal"], 0.6, 2.4, 12, 1.0, 26, WHITE)
     text(s, "Why do we do this?", 0.6, 3.9, 5, 0.4, 16, CYAN, bold=True)
     text(s, step["why"], 0.6, 4.3, 12, 2.4, 20, MUTED)
+
+    concept_slide(prs, step)
 
     s = base(prs, f"Step {n} · level 1", "Follow along", f"Walk through slowly. WHY: {step['why']}")
     bullets(s, step["follow"], 0.6, 1.9, 12, 22, numbered=True)
