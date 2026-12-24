@@ -8,11 +8,19 @@
 
 Data goes down with `input()`, events go up with `output()`. The card does not own the data, so it only *reports* what the user did.
 
+## Parent and child: outputs
+
+An output is a custom event from the child. In this solution, `PlanetCard` declares `selected = output<Planet>()` and `removed = output<Planet>()`. The card emits a planet; the parent receives it as `$event` and passes `$event.id` to `removePlanet`.
+
+This keeps the card reusable: it reports what happened but does not modify the parent's array. The parent can also coordinate siblings, for example by selecting a planet and passing it to a detail component.
+
+Further reading: [Component outputs](https://angular.dev/guide/components/outputs)
+
 ## Level 1 - Follow along
 
-1. Add `selected = output<Planet>()` and `removed = output<number>()`.
+1. Add `selected = output<Planet>()` and `removed = output<Planet>()`.
 2. Buttons in the card call `.emit(...)`.
-3. Parent: `(selected)="selectPlanet($event)"` and `(removed)="removePlanet($event)"`.
+3. Parent: `(selected)="selectPlanet($event)"` and `(removed)="removePlanet($event.id)"`.
 
 Code (added or changed lines are what matters):
 
@@ -126,6 +134,10 @@ export class PlanetCard {
   }
 </main>
 ```
+
+## Check your understanding
+
+- Trace a Remove click from the card output to the parent method.
 
 ## Level 2 - Try it yourself
 

@@ -8,6 +8,14 @@
 
 Pages need URLs so users can bookmark and share. Lazy routes load code only when needed, and the service keeps the data when you navigate.
 
+## How does navigation render a page?
+
+`provideRouter(routes)` installs the route configuration. Each route maps a URL path to a component; `loadComponent` loads that standalone page when the route is activated. `<router-outlet>` is the placeholder where the router displays the matched page.
+
+`routerLink` navigates through Angular's router. A default redirect with `pathMatch: 'full'` matches the empty URL exactly; a final `**` route handles unmatched paths. Routes are matched in order, so put the wildcard after specific routes. Root-provided galaxy state remains available as routed components are replaced.
+
+Further reading: [Routing](https://angular.dev/guide/routing)
+
 ## Level 1 - Follow along
 
 1. Create `app.routes.ts` with `loadComponent` per route.
@@ -77,6 +85,10 @@ export class Dashboard {
   protected emoji = PLANET_EMOJI;
 }
 ```
+
+## Check your understanding
+
+- Explain why the wildcard route belongs after the specific routes.
 
 ## Level 2 - Try it yourself
 

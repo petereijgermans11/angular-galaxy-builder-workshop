@@ -11,6 +11,7 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.util import Inches, Pt
 
 import concepts
+import deep_dives
 import steps as main_track
 import steps_advanced as adv_track
 
@@ -60,14 +61,26 @@ def md_for(step):
     folder = f"{n:02d} - {step['name']}"
     out = [f"# Assignment {n}: {step['title']}", "",
            f"**Concept:** {step['concept']} · **Time:** {step['minutes']} min", "",
-           f"**Goal:** {step['goal']}", "", "## Why", "", step["why"], "",
-           "## Level 1 - Follow along", ""]
+           f"**Goal:** {step['goal']}", "", "## Why", "", step["why"], ""]
+    detail = deep_dives.MAIN.get(n) if not CFG["flag"] else None
+    if detail:
+        out += [f"## {detail['title']}", ""]
+        for paragraph in detail["paragraphs"]:
+            out += [paragraph, ""]
+        links = deep_dives.REFERENCES.get(n, [])
+        if links:
+            out += ["Further reading: " + " · ".join(f"[{label}]({url})" for label, url in links), ""]
+    out += ["## Level 1 - Follow along", ""]
     out += [f"{i}. {s}" for i, s in enumerate(step["follow"], 1)]
     out += ["", "Code (added or changed lines are what matters):", ""]
     for rel in step["files"]:
         lang = "ts" if rel.endswith(".ts") else "html"
         win = code_window(n, rel, 90)
         out += [f"`{rel}`", "", f"```{lang}"] + [l for l, _ in win] + ["```", ""]
+    if detail:
+        out += ["## Check your understanding", ""]
+        out += [f"- {check}" for check in detail["checks"]]
+        out += [""]
     out += ["## Level 2 - Try it yourself", "", step["try_"], "",
             "## Level 3 - Challenge", "", step["challenge"], "",
             "## Common mistakes", ""]
@@ -140,18 +153,24 @@ def diagram_box(s, label, x, y, w, h):
     r.font.size, r.font.bold, r.font.color.rgb = Pt(15), True, WHITE
 
 
+def copy_editable_slide(prs, original):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    s.background.fill.solid()
+    s.background.fill.fore_color.rgb = original.background.fill.fore_color.rgb
+    for shape in original.shapes:
+        s.shapes._spTree.insert_element_before(deepcopy(shape.element), "p:extLst")
+    if original.has_notes_slide:
+        s.notes_slide.notes_text_frame.text = original.notes_slide.notes_text_frame.text
+    return s
+
+
 def concept_slide(prs, step):
     n = step["n"]
     entry = (concepts.ADVANCED if CFG["flag"] else concepts.MAIN)[n]
     if entry is None:
         # Preserve the existing hand-authored comparison as an editable slide.
         original = Presentation(ROOT / "slides/build/property-binding-concept.pptx").slides[0]
-        s = prs.slides.add_slide(prs.slide_layouts[6])
-        s.background.fill.solid()
-        s.background.fill.fore_color.rgb = original.background.fill.fore_color.rgb
-        for shape in original.shapes:
-            s.shapes._spTree.insert_element_before(deepcopy(shape.element), "p:extLst")
-        s.notes_slide.notes_text_frame.text = original.notes_slide.notes_text_frame.text
+        copy_editable_slide(prs, original)
         return
 
     what, why, diagram_title, nodes, takeaway = entry
@@ -218,8 +237,25 @@ def code_slide(prs, step, rel, notes):
     text(s, "green = new in this step", 9.6, 7.05, 3.2, 0.3, 11, MUTED)
 
 
+def deep_dive_slide(prs, step):
+    n = step["n"]
+    detail = deep_dives.MAIN.get(n) if not CFG["flag"] else None
+    if detail:
+        s = base(prs, f"Step {n} · deeper dive", detail["title"],
+                 "\n\n".join(detail["paragraphs"]))
+        bullets(s, detail["slide"], 0.6, 1.9, 12, 22)
+
+
 def add_step(prs, step):
     n = step["n"]
+    if not CFG["flag"] and n == 16:
+        original = Presentation(ROOT / "slides/build/container-components.pptx")
+        for i, slide in enumerate(original.slides):
+            copy_editable_slide(prs, slide)
+            if i == 2:
+                deep_dive_slide(prs, step)
+        return
+
     s = base(prs, f"Step {n} · {step['minutes']} min · {step['concept']}", step["title"],
              f"WHY: {step['why']}")
     text(s, "Goal", 0.6, 2.0, 5, 0.4, 16, CYAN, bold=True)
@@ -231,6 +267,8 @@ def add_step(prs, step):
 
     s = base(prs, f"Step {n} · level 1", "Follow along", f"Walk through slowly. WHY: {step['why']}")
     bullets(s, step["follow"], 0.6, 1.9, 12, 22, numbered=True)
+
+    deep_dive_slide(prs, step)
 
     for rel in step["files"]:
         code_slide(prs, step, rel, f"Type this live. Explain why before you type. {step['why']}")

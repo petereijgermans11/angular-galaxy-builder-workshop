@@ -143,6 +143,10 @@ with code pulled from the real solutions (new lines in green). Speaker notes con
 Each step includes a concept slide before Follow along. Edit the explanations and diagrams in
 `slides/build/concepts.py`; the hand-authored property-binding comparison is preserved as the
 editable template `slides/build/property-binding-concept.pptx`.
+The hand-edited step 16 deck is preserved in `slides/build/container-components.pptx`;
+edit that template to change its existing slides.
+Additional explanations and understanding checks shared by assignments and slides live in
+`slides/build/deep_dives.py`.
 Run `python slides/build/build.py --advanced` to rebuild only the continuation.
 Advanced code is paginated rather than cut off.
 

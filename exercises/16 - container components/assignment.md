@@ -8,6 +8,14 @@
 
 `App` should be a shell. One *container* owns state and logic; *presentational* components (card, detail) only show data.
 
+## Why a container and presentational children?
+
+`App` provides the application shell. `Planets` holds the list, filter and selection logic at this stage; `PlanetCard` displays a planet and reports actions. `PlanetDetail` displays the selected planet when the container chooses to render it.
+
+Grouping related files by feature keeps the code that changes together easy to find. Separating state ownership from display makes components easier to reuse and test. In step 19 shared galaxy state moves into a service; the tree can evolve as the app grows.
+
+Further reading: [Angular style guide](https://angular.dev/style-guide)
+
 ## Level 1 - Follow along
 
 1. Generate `features/planets/planets` and `planet-detail`.
@@ -116,6 +124,10 @@ export class Planets {
   }
 }
 ```
+
+## Check your understanding
+
+- Trace a selection from a card through `Planets` to the detail component.
 
 ## Level 2 - Try it yourself
 

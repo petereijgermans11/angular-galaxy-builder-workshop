@@ -8,6 +8,16 @@
 
 Real apps get data from a server. `httpResource` turns a request into signals (`isLoading`, `error`, `value`), so it fits the rest of your signal-based app.
 
+## httpResource or HttpClient?
+
+`httpResource` exposes an HTTP read through resource signals such as `isLoading()`, `error()` and `value()`. It uses Angular's HTTP infrastructure and starts its request eagerly; unlike `HttpClient`, it does not require a manual subscription. Always render loading and error states instead of interpreting them as an empty successful result.
+
+The request function can read signals: changes to its tracked dependencies can trigger a new request. `reload()` requests a refresh. This workshop uses a static URL and bundled JSON. For mutations such as POST or PUT, prefer `HttpClient`; it also fits explicit RxJS pipelines and error handling.
+
+The `NewPlanet[]` generic is a TypeScript expectation, not runtime validation of JSON. Validate external data separately where needed.
+
+Further reading: [httpResource](https://angular.dev/guide/http/http-resource)
+
 ## Level 1 - Follow along
 
 1. Add `provideHttpClient()` to `app.config.ts`.
@@ -70,6 +80,10 @@ export class Import {
   </button>
 }
 ```
+
+## Check your understanding
+
+- Explain why a failed request should not be displayed as a successful empty list.
 
 ## Level 2 - Try it yourself
 

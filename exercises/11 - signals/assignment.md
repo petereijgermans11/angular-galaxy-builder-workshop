@@ -8,6 +8,14 @@
 
 Angular is zoneless: it re-renders when it is *told* something changed. Event handlers tell it implicitly, `setTimeout` does not. A signal is a value Angular can watch.
 
+## Signals and lifecycle hooks
+
+A signal stores a current value. Read it with `()`, replace it with `set()` or derive a replacement with `update()`. When the template reads a signal, Angular tracks that dependency and can schedule a view update when it changes.
+
+Returning a new array from `update()` changes the reference. Mutating the existing array and returning that same reference does not normally notify signal consumers. Signals do not replace lifecycle hooks: `ngOnInit` and other hooks still have uses, but a static initial value can be declared directly without `ngOnInit`.
+
+Further reading: [Signals](https://angular.dev/guide/signals) · [Component lifecycle](https://angular.dev/guide/components/lifecycle)
+
 ## Level 1 - Follow along
 
 1. Add `discoverLater()` with `setTimeout` that pushes a planet into the plain array - click: nothing appears!
@@ -120,6 +128,10 @@ export class App {
   }
 </main>
 ```
+
+## Check your understanding
+
+- Explain why returning the same mutated array may not notify signal consumers.
 
 ## Level 2 - Try it yourself
 

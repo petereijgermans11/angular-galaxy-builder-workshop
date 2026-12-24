@@ -6,7 +6,19 @@
 
 ## Why
 
-Anything that happens over time - requests, timers, websockets - is a stream. RxJS gives operators to transform it. Signals hold *state*, RxJS describes *events over time*.
+Signals expose current state to the UI. RxJS Observables compose asynchronous values over time, including cancellation and errors. The two work together.
+
+## When signals and when RxJS?
+
+**Signal: current state.** Use `signal()` for a value the UI needs now, such as `scanning()` or `discoveries()`. Use `computed()` for derived state. A signal always has a current value and Angular tracks template reads.
+
+**RxJS Observable: values over time.** Use it when you need to compose asynchronous work or events: HTTP requests, timers, websockets, cancellation, debouncing or retries. An Observable may emit zero, one or many values and can complete or error. `HttpClient` Observables are cold: the request starts on subscription; not every Observable is cold.
+
+**Together, not either/or.** Here `timer(1500)` emits once, `map` creates a planet, and `subscribe` updates the `Galaxy` and `discoveries` signals. `finalize` clears the spinner on completion, error or unsubscribe; `takeUntilDestroyed(this.destroyRef)` also cleans up on navigation. The timer completes by itself, but lifecycle cleanup handles leaving early.
+
+For interop, `toSignal()` subscribes to an Observable and exposes its latest value as a signal; choose an initial value or handle `undefined`. It cleans up with its injection context by default. `toObservable()` exposes a signal to RxJS; its effect-based emissions reflect stabilized signal state, not necessarily every intermediate write. These helpers need an injection context unless an injector is supplied.
+
+Further reading: [RxJS interoperability](https://angular.dev/ecosystem/rxjs-interop) · [RxJS Observables](https://rxjs.dev/guide/observable)
 
 ## Level 1 - Follow along
 
@@ -100,6 +112,12 @@ export class Discovery {
   </ul>
 }
 ```
+
+## Check your understanding
+
+- Start a scan: the spinner shows immediately and the planet appears after 1.5 seconds.
+- Navigate away during a scan: the subscription is cleaned up and no planet is added later.
+- Identify one current value and one asynchronous operation in `Discovery`.
 
 ## Level 2 - Try it yourself
 

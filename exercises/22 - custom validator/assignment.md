@@ -8,6 +8,14 @@
 
 Built-in rules (`required`, `min`...) cover the basics. Your own business rules are just a function: return an error object when invalid, nothing when valid.
 
+## What does a custom validator return?
+
+Signal Forms `validate()` attaches a business rule to a schema path. In this exercise a prohibited name returns an error object with a `kind` and message; a valid name returns `undefined`. The field exposes errors through its field state, so the template can show feedback.
+
+Do not confuse this API with a Reactive Forms `ValidatorFn`, which returns a validation-errors object or `null`. Test both valid and invalid names, including any boundaries or case handling required by the rule.
+
+Further reading: [Signal Forms validation](https://angular.dev/guide/forms/signals/validation)
+
 ## Level 1 - Follow along
 
 1. Import `validate` from `@angular/forms/signals`.
@@ -75,6 +83,10 @@ export class PlanetCreator {
   );
 }
 ```
+
+## Check your understanding
+
+- Explain the different valid return values for Signal Forms and Reactive Forms validators.
 
 ## Level 2 - Try it yourself
 

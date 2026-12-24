@@ -8,6 +8,14 @@
 
 `app.html` is getting long. A component is a reusable piece with a clear input: data goes down through `input()`.
 
+## Parent and child: inputs
+
+A parent places a child component in its template and binds data with `[planet]="planet"`. The child declares `input.required<Planet>()` and reads the input signal as `planet()`. Import the standalone child in the parent's component `imports` so the template can use its selector.
+
+The parent owns the list and decides which card is rendered. The child should not mutate its input object: the parent or other children may share the same reference. If a child needs a change, report an event to the parent; the next step introduces outputs.
+
+Further reading: [Component inputs](https://angular.dev/guide/components/inputs)
+
 ## Level 1 - Follow along
 
 1. `ng generate component features/planets/planet-card`.
@@ -122,6 +130,10 @@ export class PlanetCard {
   }
 </main>
 ```
+
+## Check your understanding
+
+- Identify which component owns the planet list and which component displays one planet.
 
 ## Level 2 - Try it yourself
 

@@ -4,6 +4,7 @@ from pptx import Presentation
 
 import build
 import concepts
+import deep_dives
 
 
 class ConceptSlidesTest(unittest.TestCase):
@@ -45,6 +46,38 @@ class ConceptSlidesTest(unittest.TestCase):
         template = Presentation(build.ROOT / "slides/build/property-binding-concept.pptx")
         for actual, expected in zip(prs.slides[0].shapes, template.slides[0].shapes, strict=True):
             self.assertEqual(actual.element.xml, expected.element.xml)
+
+    def test_deep_dives_appear_in_assignments_and_slides(self):
+        build.CFG.update(solutions="solutions", slides="slides", flag="")
+        for number, detail in deep_dives.MAIN.items():
+            with self.subTest(step=number):
+                step = next(step for step in build.main_track.STEPS if step["n"] == number)
+                markdown, _ = build.md_for(step)
+                self.assertIn(f"## {detail['title']}", markdown)
+                self.assertIn("## Check your understanding", markdown)
+                for paragraph in detail["paragraphs"]:
+                    self.assertIn(paragraph, markdown)
+                for label, url in deep_dives.REFERENCES.get(number, []):
+                    self.assertIn(f"[{label}]({url})", markdown)
+                prs = build.new_prs()
+                build.add_step(prs, step)
+                texts = [
+                    [shape.text for shape in slide.shapes if shape.has_text_frame]
+                    for slide in prs.slides
+                ]
+                self.assertIn("Follow along", texts[2])
+                self.assertIn(detail["title"], texts[3])
+
+    def test_container_template_keeps_hand_edited_slides(self):
+        build.CFG.update(solutions="solutions", flag="")
+        prs = build.new_prs()
+        build.add_step(prs, build.main_track.STEPS[15])
+        template = Presentation(build.ROOT / "slides/build/container-components.pptx")
+        actual_slides = list(prs.slides)
+        del actual_slides[3]
+        for actual, expected in zip(actual_slides, template.slides, strict=True):
+            for shape, original in zip(actual.shapes, expected.shapes, strict=True):
+                self.assertEqual(shape.element.xml, original.element.xml)
 
 
 if __name__ == "__main__":

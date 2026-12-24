@@ -8,6 +8,14 @@
 
 Templates need conditions. `@if` shows or hides blocks, `@switch` picks one of many.
 
+## Why use an @if alias?
+
+Before selection, `selectedPlanet` can be `undefined`. The detail template must only read a planet when one is available. `@if (selectedPlanet; as planet)` both controls rendering and assigns the selected value to a local alias.
+
+Inside the block, Angular's template checker knows that `planet` is present. Use `planet.name` there instead of forcing a non-null assertion. In the next step the state becomes a signal, so the condition reads `@if (selectedPlanet(); as planet)`.
+
+Further reading: [Control flow](https://angular.dev/guide/templates/control-flow)
+
 ## Level 1 - Follow along
 
 1. Add `selectedPlanet?: Planet` and `selectPlanet()`.
@@ -106,6 +114,10 @@ export class App {
   }
 </main>
 ```
+
+## Check your understanding
+
+- Explain why the alias is safe inside the `@if` block but not outside it.
 
 ## Level 2 - Try it yourself
 

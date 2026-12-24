@@ -8,6 +8,14 @@
 
 Data is rarely single. `@for` repeats a block per item; `track` tells Angular how to recognise items so it can update the DOM cheaply.
 
+## How does Angular track a list?
+
+`@for` creates a view for each planet. `track planet.id` gives Angular a stable identity for each item, so it can associate existing views with planets after insertion, removal or reordering rather than treating every item as new.
+
+Choose a unique, stable id; an array index can identify a different planet after the list changes. `@empty` renders only when the iterable has no items. Static values can be initialized directly as class properties; `ngOnInit` is a lifecycle hook, not a requirement for declaring an array.
+
+Further reading: [Control flow](https://angular.dev/guide/templates/control-flow)
+
 ## Level 1 - Follow along
 
 1. Replace the properties by a `planets` array of objects.
@@ -63,6 +71,10 @@ export class App {
   </div>
 </main>
 ```
+
+## Check your understanding
+
+- Explain why a stable planet id is better than an array position when removing items.
 
 ## Level 2 - Try it yourself
 

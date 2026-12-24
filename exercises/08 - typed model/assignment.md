@@ -8,6 +8,14 @@
 
 An interface gives autocomplete and compile errors for typos. The bug shows up in your editor, not in front of the audience.
 
+## What does a TypeScript model guarantee?
+
+`Planet` describes the expected properties and types of a planet. `Planet[]` lets TypeScript check the array and provides editor completion. `PlanetType` narrows the allowed type values; an optional property can be absent.
+
+Interfaces exist at compile time, not at runtime. A response read from JSON or browser storage is not automatically validated just because TypeScript calls it a `Planet`. Validate untrusted data separately when correctness matters.
+
+Further reading: [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html)
+
 ## Level 1 - Follow along
 
 1. Create `core/models/planet.model.ts` with `Planet`, `PlanetType` and `PLANET_EMOJI`.
@@ -61,6 +69,10 @@ export class App {
   ];
 }
 ```
+
+## Check your understanding
+
+- Explain why a TypeScript interface alone cannot validate a server response.
 
 ## Level 2 - Try it yourself
 

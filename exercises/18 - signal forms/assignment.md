@@ -8,6 +8,16 @@
 
 The model is just a signal; the form is a view on it. No `FormGroup` classes, validation is a schema, and everything (value, errors, touched) is a signal - it fits the rest of your app.
 
+## Reactive Forms or Signal Forms?
+
+Reactive Forms uses a `FormGroup` and controls defined in TypeScript. Signal Forms uses a writable model signal and a field tree created with `form()`. Both approaches can validate input and provide field state; choose based on project requirements and existing code.
+
+Here `FormField` connects template inputs to the field tree and model. The schema attaches `required`, `minLength`, `min` and `max` to model paths; `touched()` and `errors()` support feedback. `FormRoot` and the configured submission action handle this workshop's submit flow.
+
+When editing existing data, use a separate model copy if unsaved changes must not modify an object owned elsewhere. A shallow spread only copies the top level; nested objects may need their own copies.
+
+Further reading: [Signal Forms](https://angular.dev/guide/forms/signals/overview)
+
 ## Level 1 - Follow along
 
 1. Create a `model = signal({...})`.
@@ -120,6 +130,10 @@ export class PlanetCreator {
   }
 </form>
 ```
+
+## Check your understanding
+
+- Explain which object is the source of form values in each approach.
 
 ## Level 2 - Try it yourself
 

@@ -6,7 +6,17 @@
 
 ## Why
 
-State inside one component cannot be seen elsewhere. A service is one instance that lives for the app; components `inject()` it.
+Components can share state through dependency injection. This root-provided service normally gives them the same instance; a child provider can override it.
+
+## How does @Service() work?
+
+A service is a TypeScript class for state or behavior that does not belong to one view. The `@Service()` decorator marks `Galaxy` for Angular's dependency injection (DI) and automatically provides it in the root injector by default. Angular creates it when requested; `inject(Galaxy)` asks the current injector for an instance.
+
+In this workshop, `Planets` and `PlanetCreator` normally receive the same root instance, so both see the same planet signal. This is not an unconditional singleton: a provider in a child injector can supply a different instance. Refreshing the browser starts a new application and does not persist the state.
+
+`Galaxy` keeps `_planets` private and exposes `planets` via `asReadonly()`. Call `addPlanet()` or `removePlanet()` to change state. Avoid `new Galaxy()` in components: that bypasses DI and creates a separate instance. In older Angular examples you may see `@Injectable({ providedIn: 'root' })` instead.
+
+Further reading: [Services and DI](https://angular.dev/guide/di/creating-and-using-services) · [Service decorator](https://angular.dev/api/core/Service)
 
 ## Level 1 - Follow along
 
@@ -118,6 +128,12 @@ export class Planets {
   }
 }
 ```
+
+## Check your understanding
+
+- Add a planet in the creator; confirm it appears in the planets list.
+- Explain why `new Galaxy()` would not share the injected state.
+- Refresh the browser: why is this not persistent yet?
 
 ## Level 2 - Try it yourself
 

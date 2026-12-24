@@ -8,6 +8,14 @@
 
 A URL can carry data. With input binding the `:id` from the URL arrives as a normal `input()`, so you can bookmark or share a planet.
 
+## How does :id reach a page?
+
+The route `planets/:id` matches a URL such as `/planets/2`. With `withComponentInputBinding()`, the router can bind the `id` route parameter to the page's matching input. URL parameters are strings, so the page converts the value before comparing it with numeric ids.
+
+The route can match even when no planet with that id exists. Handle that case in the page instead of assuming every URL identifies a valid planet; the advanced resolver step demonstrates a redirect.
+
+Further reading: [Reading route state](https://angular.dev/guide/routing/read-route-state)
+
 ## Level 1 - Follow along
 
 1. Add the route `planets/:id` with `loadComponent`.
@@ -57,6 +65,10 @@ export class PlanetPage {
   </div>
 }
 ```
+
+## Check your understanding
+
+- Explain why a valid route can still display a planet-not-found message.
 
 ## Level 2 - Try it yourself
 

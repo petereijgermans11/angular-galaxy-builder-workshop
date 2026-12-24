@@ -8,6 +8,16 @@
 
 Forms need values, validation and submit handling. Reactive Forms is the established, well-known approach: a form object that lives in your class.
 
+## How does a Reactive Form work?
+
+A `FormGroup` collects named controls, their current values and their validation state. `ReactiveFormsModule` supplies template directives such as `[formGroup]` and `formControlName`; the form and validators are defined in the component class.
+
+`NonNullableFormBuilder` creates non-nullable controls that reset to their initial values. `.value` excludes disabled controls for an enabled group; `getRawValue()` includes them. This solution marks controls touched and stops submission when invalid, then emits the valid planet.
+
+A submit button in a form triggers form submission and also supports Enter. Use `type="button"` for a button that should not submit. Show useful validation feedback near the relevant field.
+
+Further reading: [Reactive Forms](https://angular.dev/guide/forms/reactive-forms)
+
 ## Level 1 - Follow along
 
 1. Generate `features/planet-creator`.
@@ -106,6 +116,10 @@ export class PlanetCreator {
   }
 </form>
 ```
+
+## Check your understanding
+
+- Explain why `getRawValue()` and `.value` can differ when a control is disabled.
 
 ## Level 2 - Try it yourself
 
