@@ -28,8 +28,9 @@ Further reading: [Routing](https://angular.dev/guide/routing)
 
 1. Create `app.routes.ts` with `loadComponent` per route.
 2. `provideRouter(routes)` in `app.config.ts`.
-3. `App` gets `<nav>` with `routerLink` and `<router-outlet />`.
-4. Move the statistics into a new `Dashboard`.
+3. Import `RouterLink`, `RouterLinkActive` and `RouterOutlet` in `App` and add them to its `imports`.
+4. `App` gets `<nav>` with `routerLink` and `<router-outlet />`.
+5. Move the statistics into a new `Dashboard`.
 
 Code (added or changed lines are what matters):
 
@@ -58,6 +59,22 @@ export const routes: Routes = [
   },
   { path: '**', redirectTo: 'dashboard' },
 ];
+```
+
+`app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
+@Component({
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  protected title = 'Galaxy Builder';
+}
 ```
 
 `app.html`
