@@ -1,4 +1,12 @@
-# Assignment 6: Understand OnPush and immutable inputs
+# Mission 6: Refresh the bridge displays
+
+**Repair:** Understand OnPush and immutable inputs
+
+## Captain's briefing
+
+Mutating a shared object is an unreliable update notification.
+
+**Mission metaphor:** New reference → input → view
 
 **Concept:** ChangeDetectionStrategy.OnPush · **Time:** 15 min
 
@@ -98,6 +106,20 @@ Compare with ChangeDetectionStrategy.Eager and describe when checks run.
 
 - OnPush is already the Angular 22 default; do not promise an extra speedup here.
 - Do not mutate an input object owned by the parent.
+
+## Mission result
+
+A new input reference updates the card.
+
+## Predict and verify
+
+Is explicit OnPush a new optimization in Angular 22?
+
+<details><summary>Reveal after you try it</summary>
+
+No. OnPush is already the default; this step explains its update contract.
+
+</details>
 
 ## Stuck?
 

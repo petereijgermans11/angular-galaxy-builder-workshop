@@ -1,4 +1,12 @@
-# Assignment 20: Routing
+# Mission 20: Open the station doors
+
+**Repair:** Routing
+
+## Captain's briefing
+
+The dashboard and planet consoles need their own addresses.
+
+**Mission metaphor:** URL → router → outlet
 
 **Concept:** `provideRouter`, `RouterLink`, lazy routes · **Time:** 20 min
 
@@ -102,6 +110,20 @@ Give every route a `title`.
 
 - Forgetting `RouterOutlet` in `imports`.
 - Leading slash mixups in `routerLink`.
+
+## Mission result
+
+You can navigate between station consoles.
+
+## Predict and verify
+
+Does navigation erase the root service's state?
+
+<details><summary>Reveal after you try it</summary>
+
+No. Route components change while the root service remains.
+
+</details>
 
 ## Stuck?
 

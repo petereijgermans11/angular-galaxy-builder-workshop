@@ -1,4 +1,12 @@
-# Assignment 12: Computed statistics
+# Mission 12: Power the dashboard
+
+**Repair:** Computed statistics
+
+## Captain's briefing
+
+Totals become stale when planets change.
+
+**Mission metaphor:** Planet signal → computed → totals
 
 **Concept:** `computed()` · **Time:** 15 min
 
@@ -153,6 +161,20 @@ Add `richestPlanet` (hint: `reduce`).
 
 - Writing to a computed.
 - Calling `computed` without the arrow function.
+
+## Mission result
+
+Dashboard counters update automatically.
+
+## Predict and verify
+
+What happens to the total after removing a planet?
+
+<details><summary>Reveal after you try it</summary>
+
+The computed values reflect the updated planet list.
+
+</details>
 
 ## Stuck?
 

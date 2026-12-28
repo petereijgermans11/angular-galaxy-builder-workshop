@@ -1,4 +1,12 @@
-# Assignment 2: Persist the galaxy with effect()
+# Mission 2: The ship loses its memory
+
+**Repair:** Persist the galaxy with effect()
+
+## Captain's briefing
+
+A browser refresh erases changes to the galaxy.
+
+**Mission metaphor:** Read storage → signal → save
 
 **Concept:** effect(), localStorage, runtime validation · **Time:** 25 min
 
@@ -160,6 +168,22 @@ Add an explicit Reset galaxy action; remove only the galaxy-builder-v1 key.
 
 - Writing seed data before reading storage overwrites the saved galaxy.
 - Never use localStorage.clear(): it also removes unrelated app data.
+
+## Mission result
+
+The galaxy survives a refresh.
+
+**Wow moment:** Create a planet, refresh, and watch the galaxy remember it.
+
+## Predict and verify
+
+What happens if you create a planet and refresh?
+
+<details><summary>Reveal after you try it</summary>
+
+The validated saved galaxy is restored, including the new planet.
+
+</details>
 
 ## Stuck?
 

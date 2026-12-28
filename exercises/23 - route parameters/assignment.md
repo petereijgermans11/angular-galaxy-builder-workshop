@@ -1,4 +1,12 @@
-# Assignment 23: Route parameters
+# Mission 23: Set jump coordinates
+
+**Repair:** Route parameters
+
+## Captain's briefing
+
+A planet needs a shareable destination address.
+
+**Mission metaphor:** URL id → input → planet page
 
 **Concept:** `:id`, `withComponentInputBinding()` · **Time:** 15 min
 
@@ -82,6 +90,20 @@ Add Previous / Next links to the neighbouring planets.
 
 - Forgetting `withComponentInputBinding()` - the input stays empty.
 - Comparing a string id with a number.
+
+## Mission result
+
+Each planet has its own page.
+
+## Predict and verify
+
+What happens for an unknown planet id?
+
+<details><summary>Reveal after you try it</summary>
+
+The page displays its not-found state.
+
+</details>
 
 ## Stuck?
 

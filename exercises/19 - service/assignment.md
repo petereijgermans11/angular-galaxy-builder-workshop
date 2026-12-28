@@ -1,4 +1,12 @@
-# Assignment 19: A service
+# Mission 19: Connect the shared logbook
+
+**Repair:** A service
+
+## Captain's briefing
+
+Different consoles need the same galaxy state.
+
+**Mission metaphor:** Components → Galaxy service → state
 
 **Concept:** `@Service()`, `inject()` · **Time:** 20 min
 
@@ -147,6 +155,20 @@ Persist the planets in `localStorage` with an `effect()`.
 
 - Exposing the writable signal.
 - Creating the service with `new`.
+
+## Mission result
+
+Creator and chart share the same galaxy.
+
+## Predict and verify
+
+Do two components normally see the same root service?
+
+<details><summary>Reveal after you try it</summary>
+
+Yes, unless a different provider overrides it in a child injector.
+
+</details>
 
 ## Stuck?
 

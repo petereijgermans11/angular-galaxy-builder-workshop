@@ -1,4 +1,12 @@
-# Assignment 4: Resolve the planet before navigation
+# Mission 4: No jump without coordinates
+
+**Repair:** Resolve the planet before navigation
+
+## Captain's briefing
+
+A planet page can receive an unknown destination.
+
+**Mission metaphor:** Coordinates → resolver → page
 
 **Concept:** ResolveFn, RedirectCommand, resolved input · **Time:** 20 min
 
@@ -119,6 +127,22 @@ Resolve from an HTTP endpoint and add explicit error recovery.
 
 - Resolver key and input name must match.
 - URL parameters are strings; convert the id to a number.
+
+## Mission result
+
+Valid jumps open the correct planet.
+
+## Predict and verify
+
+What happens when you open /planets/99?
+
+<details><summary>Reveal after you try it</summary>
+
+The resolver redirects to the planets list when that id is unknown.
+
+</details>
+
+**Mission reward:** [Bring your galaxy to life](../orbit-reward.md) (optional, about 15 minutes).
 
 ## Stuck?
 

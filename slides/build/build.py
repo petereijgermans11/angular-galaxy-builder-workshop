@@ -12,6 +12,7 @@ from pptx.util import Inches, Pt
 
 import concepts
 import deep_dives
+import missions
 import steps as main_track
 import steps_advanced as adv_track
 
@@ -20,6 +21,14 @@ BG, PURPLE, CYAN = RGBColor(0x08, 0x0D, 0x1E), RGBColor(0x8B, 0x5C, 0xF6), RGBCo
 WHITE, MUTED, GREEN, PANEL = RGBColor(0xF1, 0xF5, 0xF9), RGBColor(0x94, 0xA3, 0xB8), RGBColor(0x4A, 0xDE, 0x80), RGBColor(0x14, 0x1B, 0x38)
 MAX_CODE_LINES = 20
 CFG = {}
+
+
+def mission_for(step):
+    return (missions.ADVANCED if CFG["flag"] else missions.MAIN)[step["n"]]
+
+
+def reward_for(step):
+    return (missions.ADVANCED_WOW if CFG["flag"] else missions.MAIN_WOW).get(step["n"])
 
 
 def sol_dir(n):
@@ -59,7 +68,11 @@ def code_window(n, rel, limit=MAX_CODE_LINES):
 def md_for(step):
     n = step["n"]
     folder = f"{n:02d} - {step['name']}"
-    out = [f"# Assignment {n}: {step['title']}", "",
+    title, problem, metaphor, question, answer, reward = mission_for(step)
+    out = [f"# Mission {n}: {title}", "",
+           f"**Repair:** {step['title']}", "",
+           f"## Captain's briefing", "", problem, "",
+           f"**Mission metaphor:** {metaphor}", "",
            f"**Concept:** {step['concept']} · **Time:** {step['minutes']} min", "",
            f"**Goal:** {step['goal']}", "", "## Why", "", step["why"], ""]
     detail = deep_dives.MAIN.get(n) if not CFG["flag"] else None
@@ -77,6 +90,10 @@ def md_for(step):
         lang = "ts" if rel.endswith(".ts") else "html"
         win = code_window(n, rel, 90)
         out += [f"`{rel}`", "", f"```{lang}"] + [l for l, _ in win] + ["```", ""]
+    if step.get("verify"):
+        out += ["## Test the repair", ""]
+        out += [f"{i}. {instruction}" for i, instruction in enumerate(step["verify"], 1)]
+        out += [""]
     if detail:
         out += ["## Check your understanding", ""]
         out += [f"- {check}" for check in detail["checks"]]
@@ -85,6 +102,17 @@ def md_for(step):
             "## Level 3 - Challenge", "", step["challenge"], "",
             "## Common mistakes", ""]
     out += [f"- {m}" for m in step["mistakes"]]
+    out += ["", "## Mission result", "", reward, ""]
+    if reward_for(step):
+        out += [f"**Wow moment:** {reward_for(step)}", ""]
+    out += ["## Predict and verify", "", question, "",
+            "<details><summary>Reveal after you try it</summary>", "", answer, "", "</details>"]
+    if CFG["flag"] and n == 4:
+        out += ["", "**Mission reward:** [Bring your galaxy to life](../orbit-reward.md) "
+                "(optional, about 15 minutes)."]
+    if not CFG["flag"] and n == 11:
+        out += ["", "**Mission reward:** [Light up the radar](../extra/radar-reward.md) "
+                "(optional, about 5 minutes)."]
     out += ["", "## Stuck?", "",
             f"```bash\n./scripts/use-solution.sh {CFG['flag']}{n:02d}\n```", "",
             f"Reference solution: `{CFG['solutions']}/{folder}/`. Slides: `{CFG['slides']}/{folder}.pptx`.", ""]
@@ -246,14 +274,59 @@ def deep_dive_slide(prs, step):
         bullets(s, detail["slide"], 0.6, 1.9, 12, 22)
 
 
+def briefing_slide(prs, step):
+    title, problem, metaphor, _, _, _ = mission_for(step)
+    s = base(prs, f"Step {step['n']} · mission briefing", title,
+             f"Captain's problem: {problem}\nMetaphor: {metaphor}\n"
+             f"Technical topic: {step['title']}")
+    text(s, "CAPTAIN, WE HAVE A PROBLEM", 0.65, 1.9, 12, 0.4, 15, CYAN, bold=True)
+    text(s, problem, 0.65, 2.4, 11.8, 1.15, 27, WHITE)
+    text(s, "MISSION MAP", 0.65, 4.0, 5, 0.4, 15, CYAN, bold=True)
+    nodes = metaphor.split(" → ")
+    for i, node in enumerate(nodes):
+        x = 0.7 + i * 4.1
+        diagram_box(s, node, x, 4.55, 3.35, 0.9)
+        if i < len(nodes) - 1:
+            text(s, "→", x + 3.45, 4.7, 0.55, 0.5, 22, CYAN, bold=True)
+
+
+def prediction_slide(prs, step):
+    _, _, _, question, answer, reward = mission_for(step)
+    s = base(prs, f"Step {step['n']} · predict", "Captain, predict!",
+             f"Ask before showing the answer. Verify in the app.\nAnswer: {answer}")
+    text(s, question, 0.65, 2.1, 11.8, 1.6, 28, WHITE, bold=True)
+    text(s, "VERIFY THE REPAIR", 0.65, 4.5, 6, 0.4, 15, CYAN, bold=True)
+    text(s, reward_for(step) or reward, 0.65, 5.0, 11.6, 1.1, 22, GREEN)
+    if not CFG["flag"] and step["n"] == 11:
+        text(s, "Bonus: exercises/extra/radar-reward.md", 0.65, 6.35, 11.5, 0.5, 16, MUTED)
+
+
+def orbit_reward_slide(prs):
+    s = base(prs, "Mission reward · optional · 15 min", "Your galaxy comes to life",
+             "After advanced step 4, follow exercises-advanced/orbit-reward.md. "
+             "The bonus is optional and is not included in the numbered snapshots.")
+    text(s, "CAPTAIN, LAUNCH THE ORBIT DISPLAY", 0.65, 1.9, 11, 0.45, 16, CYAN, bold=True)
+    text(s, "Your planets orbit a sun. Select one to jump to its page.",
+         0.65, 2.45, 11.6, 1.0, 25, WHITE)
+    for i, node in enumerate(["Galaxy signal", "Orbit display", "Planet page"]):
+        diagram_box(s, node, 0.7 + i * 4.1, 4.1, 3.35, 0.9)
+        if i < 2:
+            text(s, "→", 4.15 + i * 4.1, 4.25, 0.55, 0.5, 22, CYAN, bold=True)
+    text(s, "Predict: what happens when you create another planet?", 0.65, 5.7, 11.8, 0.6, 20, GREEN)
+    text(s, "Follow exercises-advanced/orbit-reward.md", 0.65, 6.5, 11.8, 0.5, 16, MUTED)
+
+
 def add_step(prs, step):
     n = step["n"]
-    if not CFG["flag"] and n == 16:
-        original = Presentation(ROOT / "slides/build/container-components.pptx")
+    briefing_slide(prs, step)
+    if not CFG["flag"] and n in (1, 16):
+        template = "starting-project.pptx" if n == 1 else "container-components.pptx"
+        original = Presentation(ROOT / "slides/build" / template)
         for i, slide in enumerate(original.slides):
             copy_editable_slide(prs, slide)
             if i == 2:
                 deep_dive_slide(prs, step)
+        prediction_slide(prs, step)
         return
 
     s = base(prs, f"Step {n} · {step['minutes']} min · {step['concept']}", step["title"],
@@ -273,6 +346,10 @@ def add_step(prs, step):
     for rel in step["files"]:
         code_slide(prs, step, rel, f"Type this live. Explain why before you type. {step['why']}")
 
+    if step.get("verify"):
+        s = base(prs, f"Step {n} · verify", "Test the repair")
+        bullets(s, step["verify"], 0.6, 1.9, 12, 22, numbered=True)
+
     s = base(prs, f"Step {n} · level 2", "Try it yourself", "Give participants 3-5 minutes. Walk around.")
     text(s, step["try_"].replace("`", ""), 0.6, 2.2, 12, 3, 28, WHITE)
     s = base(prs, f"Step {n} · level 3", "Challenge", "For fast finishers. Do not wait for everyone.")
@@ -281,11 +358,14 @@ def add_step(prs, step):
     s = base(prs, f"Step {n} · watch out", "Common mistakes & fallback")
     bullets(s, step["mistakes"], 0.6, 1.9, 12, 22)
     text(s, f"Stuck?  ./scripts/use-solution.sh {CFG['flag']}{n:02d}", 0.6, 5.8, 12, 0.6, 24, CYAN, font="Courier New")
+    prediction_slide(prs, step)
+    if CFG["flag"] and n == 4:
+        orbit_reward_slide(prs)
 
 
 def intro_deck(prs, INTRO, STEPS):
     s = base(prs, "Workshop", INTRO["title"], "Welcome. Explain the three levels and the schedule.")
-    text(s, INTRO.get("subtitle", "Build something visible first, then add one concept at a time."), 0.6, 2.2, 12, 1, 26, MUTED)
+    text(s, "Captain, repair your station one system at a time.", 0.6, 2.2, 12, 1, 26, MUTED)
     if CFG["flag"]:
         text(s, "./scripts/use-solution.sh --advanced 00", 0.6, 4.1, 12, 0.7, 24, CYAN,
              font="Courier New")
@@ -298,7 +378,7 @@ def intro_deck(prs, INTRO, STEPS):
         text(s, desc, 4.8, y + 0.05, 8, 0.8, 20, WHITE)
         y += 1.3
     s = base(prs, "Roadmap", f"{len(STEPS)} small steps")
-    rows = [f"{st['n']:>2}. {st['title']}" for st in STEPS]
+    rows = [f"{st['n']:>2}. {mission_for(st)[0]}" for st in STEPS]
     half = (len(rows) + 1) // 2
     bullets(s, rows[:half], 0.6, 1.8, 6, 16)
     bullets(s, rows[half:], 6.9, 1.8, 6, 16)

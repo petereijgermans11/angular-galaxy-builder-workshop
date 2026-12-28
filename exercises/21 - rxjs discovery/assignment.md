@@ -1,4 +1,12 @@
-# Assignment 21: RxJS - Space discovery
+# Mission 21: Launch the space probe
+
+**Repair:** RxJS - Space discovery
+
+## Captain's briefing
+
+A discovery takes time and needs a progress indicator.
+
+**Mission metaphor:** Timer → RxJS → signal state
 
 **Concept:** Observables, `timer`, `pipe`, `takeUntilDestroyed` · **Time:** 25 min
 
@@ -131,6 +139,20 @@ Replace `timer` by a real HTTP call - see `exercises/extra`.
 
 - No unsubscribe (use `takeUntilDestroyed`).
 - Starting a second scan while one is running.
+
+## Mission result
+
+The scanner animates and finds a world.
+
+## Predict and verify
+
+When will the discovered planet appear?
+
+<details><summary>Reveal after you try it</summary>
+
+After the timer emits, the subscription updates the galaxy.
+
+</details>
 
 ## Stuck?
 

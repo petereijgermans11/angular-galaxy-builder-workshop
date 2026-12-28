@@ -1,20 +1,27 @@
-# Assignment 1: HttpClient, interceptor & recovery
+# Mission 1: The telescope is malfunctioning
 
-**Concept:** HttpClient, HttpInterceptorFn, finalize · **Time:** 25 min
+**Repair:** Log telescope requests & retry
 
-**Goal:** Replace httpResource with an explicit request pipeline and a working retry button.
+## Captain's briefing
+
+The telescope request can fail without a clear way to recover.
+
+**Mission metaphor:** Request → timing log → telescope
+
+**Concept:** HttpInterceptorFn, finalize, httpResource.reload() · **Time:** 15 min
+
+**Goal:** Measure requests and recover from an error without replacing httpResource.
 
 ## Why
 
-httpResource is convenient for reads. HttpClient gives explicit control over subscriptions. An interceptor adds shared request behavior; the page owns the user-facing error and retry.
+The interceptor applies shared behavior to every request in one place. Import keeps httpResource for loading, errors and retry. provideHttpClient configures the HTTP infrastructure; it does not mean the component injects HttpClient or subscribes manually.
 
 ## Level 1 - Follow along
 
-1. Start from advanced 00 (= main 24). Keep the existing JSON endpoint.
-2. Replace httpResource in Import with HttpClient plus planets/loading/error signals.
-3. Subscribe with next and error; finalize clears loading, takeUntilDestroyed cancels on navigation.
-4. Add the telescope interceptor and register it with withInterceptors.
-5. Show an error and Try again button. Test a 500 response followed by a successful retry.
+1. Keep Import's httpResource and the bundled JSON endpoint.
+2. Create telescopeInterceptor: capture Date.now(), call next(req), log elapsed time with finalize.
+3. Register it: provideHttpClient(withInterceptors([telescopeInterceptor])).
+4. In the existing error branch, add a Try again button calling found.reload().
 
 Code (added or changed lines are what matters):
 
@@ -22,11 +29,15 @@ Code (added or changed lines are what matters):
 
 ```ts
 import { HttpInterceptorFn } from '@angular/common/http';
+import { finalize } from 'rxjs';
 
-export const telescopeInterceptor: HttpInterceptorFn = (request, next) =>
-  next(request.url === 'extra-planets.json'
-    ? request.clone({ setHeaders: { 'X-Telescope': 'Galaxy Builder' } })
-    : request);
+export const telescopeInterceptor: HttpInterceptorFn = (req, next) => {
+  const start = Date.now();
+
+  return next(req).pipe(
+    finalize(() => console.log(`📡 ${req.url}: ${Date.now() - start} ms`)),
+  );
+};
 ```
 
 `app.config.ts`
@@ -50,10 +61,8 @@ export const appConfig: ApplicationConfig = {
 `features/import/import.ts`
 
 ```ts
-import { HttpClient } from '@angular/common/http';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize } from 'rxjs';
+import { httpResource } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
 import { NewPlanet, PLANET_EMOJI } from '../../core/models/planet.model';
 import { Galaxy } from '../../core/services/galaxy';
 
@@ -63,38 +72,14 @@ import { Galaxy } from '../../core/services/galaxy';
 })
 export class Import {
   private galaxy = inject(Galaxy);
-  private http = inject(HttpClient);
-  private destroyRef = inject(DestroyRef);
 
   protected emoji = PLANET_EMOJI;
   protected imported = signal(false);
 
-  protected planets = signal<NewPlanet[]>([]);
-  protected loading = signal(false);
-  protected error = signal<string | undefined>(undefined);
-
-  constructor() {
-    this.load();
-  }
-
-  protected load(): void {
-    if (this.loading()) return;
-    this.loading.set(true);
-    this.error.set(undefined);
-    this.http.get<NewPlanet[]>('extra-planets.json')
-      .pipe(
-        finalize(() => this.loading.set(false)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: (planets) => this.planets.set(planets),
-        error: () => this.error.set('Could not load the planets. Please try again.'),
-      });
-  }
+  protected found = httpResource<NewPlanet[]>(() => 'extra-planets.json');
 
   protected addAll(): void {
-    if (this.imported() || this.loading() || this.error()) return;
-    this.planets().forEach((planet) => this.galaxy.addPlanet(planet));
+    this.found.value()?.forEach((planet) => this.galaxy.addPlanet(planet));
     this.imported.set(true);
   }
 }
@@ -106,14 +91,14 @@ export class Import {
 <h2>Import planets 📡</h2>
 <p class="muted">Planets found by a telescope, loaded over HTTP from a JSON file.</p>
 
-@if (loading()) {
+@if (found.isLoading()) {
   <p class="muted">Loading... 📡</p>
-} @else if (error(); as message) {
-  <p class="error">{{ message }}</p>
-  <button (click)="load()">Try again</button>
+} @else if (found.error()) {
+  <p class="error">Could not load the planets.</p>
+  <button (click)="found.reload()">Try again 🔁</button>
 } @else {
   <ul class="planet-list">
-    @for (planet of planets(); track planet.name) {
+    @for (planet of found.value(); track planet.name) {
       <li>
         <span>{{ emoji[planet.type] }} {{ planet.name }}</span>
         <span class="muted">{{ planet.type }} · {{ planet.resources }} resources</span>
@@ -126,18 +111,38 @@ export class Import {
 }
 ```
 
+## Test the repair
+
+1. Open Import and Console: look for '📡 extra-planets.json: ... ms'.
+2. In Chrome DevTools Network, right-click the JSON request and choose Block request URL. Reload the page; the error and retry button appear.
+3. Remove the block and click Try again: planets appear without refreshing the page.
+
 ## Level 2 - Try it yourself
 
-Change the telescope header and verify it with HttpTestingController.
+Block extra-planets.json in DevTools, reload Import, then unblock and click Try again.
 
 ## Level 3 - Challenge
 
-Add one retry for transient server errors, but do not retry a 404.
+Log failed requests separately with tap({ error: ... }) while keeping the error visible on the page.
 
 ## Common mistakes
 
-- Returning an empty list on error hides the failure.
-- No subscription means no request. Never put a secret API key in a browser interceptor.
+- Adding a manual subscription or duplicate loading/error signals is unnecessary.
+- finalize logs completion, error or cancellation; the duration log alone does not mean success.
+
+## Mission result
+
+The telescope logs requests and recovers without a page refresh.
+
+## Predict and verify
+
+What happens after a failed request and a successful retry?
+
+<details><summary>Reveal after you try it</summary>
+
+The error is shown first; found.reload() loads the planets after recovery. Both requests log their duration.
+
+</details>
 
 ## Stuck?
 

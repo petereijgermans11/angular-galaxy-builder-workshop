@@ -1,6 +1,7 @@
 # Assignment 0: Setup
 
-Check that everything works before the workshop starts.
+Captain, your space station needs a working control console. Check that everything
+works before the repair mission starts.
 
 ## Checklist
 
@@ -21,6 +22,8 @@ Every assignment has three levels:
 
 Every assignment has `exercises/NN - name/assignment.md`, a slide deck `slides/NN - name.pptx`
 and a reference solution `solutions/NN - name/`.
+Each repair starts with a mission problem and metaphor, then ends with a prediction
+to test. Optional mission rewards make discoveries glow and planets orbit.
 
 ## Stuck or behind?
 

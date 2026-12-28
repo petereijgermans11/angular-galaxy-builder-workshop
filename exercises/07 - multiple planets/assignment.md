@@ -1,4 +1,12 @@
-# Assignment 7: Many planets
+# Mission 7: Display the star chart
+
+**Repair:** Many planets
+
+## Captain's briefing
+
+One card cannot show the station's whole planet list.
+
+**Mission metaphor:** Planet log → @for → cards
 
 **Concept:** Arrays, `@for` · **Time:** 15 min
 
@@ -88,6 +96,20 @@ Set the array to `[]` and style the `@empty` message.
 
 - Forgetting `track`.
 - Using the old `*ngFor` syntax.
+
+## Mission result
+
+A chart of planets appears.
+
+## Predict and verify
+
+What appears when the list is empty?
+
+<details><summary>Reveal after you try it</summary>
+
+The @empty block appears.
+
+</details>
 
 ## Stuck?
 

@@ -1,4 +1,12 @@
-# Assignment 10: Planet details
+# Mission 10: Inspect a world
+
+**Repair:** Planet details
+
+## Captain's briefing
+
+The crew cannot inspect a selected planet.
+
+**Mission metaphor:** Selection → @if → detail
 
 **Concept:** `@if`, `@switch` · **Time:** 15 min
 
@@ -131,6 +139,20 @@ Add a fun fact for every planet type.
 
 - Reading `selectedPlanet.name` outside the `@if`.
 - Forgetting `@default`.
+
+## Mission result
+
+A planet inspection panel opens.
+
+## Predict and verify
+
+What happens before a planet is selected?
+
+<details><summary>Reveal after you try it</summary>
+
+The detail panel is not rendered.
+
+</details>
 
 ## Stuck?
 

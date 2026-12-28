@@ -1,4 +1,12 @@
-# Assignment 3: Load details only when needed
+# Mission 3: Save power: scan when needed
+
+**Repair:** Load details only when needed
+
+## Captain's briefing
+
+Planet details load even before the crew needs them.
+
+**Mission metaphor:** Placeholder → viewport → details
 
 **Concept:** @defer, @placeholder, @loading, @error · **Time:** 15 min
 
@@ -138,6 +146,20 @@ Prefetch on idle while still rendering on viewport.
 
 - Using the same component eagerly elsewhere in this file prevents deferral.
 - A placeholder must remain useful and occupy space.
+
+## Mission result
+
+The detail panel loads on demand.
+
+## Predict and verify
+
+What is shown before the deferred view completes?
+
+<details><summary>Reveal after you try it</summary>
+
+The placeholder is shown first; the detail loads when triggered.
+
+</details>
 
 ## Stuck?
 

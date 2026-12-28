@@ -9,7 +9,8 @@ Facilitator guide
 
 ## Principle
  - Show something working first. One new concept per step.
- - Per step: explain **why** (2 min) → **follow along** (live-code, they type) → **try it yourself** (3-5 min) → **challenge** for the fast ones.
+ - Per step: present the captain's **problem and metaphor** → explain why → **follow along** → **try it yourself** → optional **challenge**.
+ - End with the prediction question. Let participants predict before verifying in the app; the answer is in the slide notes and the assignment's expandable reveal.
  - Never wait for the challenge; keep the group together.
 
 ## Half-day timing
@@ -29,6 +30,7 @@ Steps 16–24 are the second half day / self-study. Timings per step are in `sli
 
 ## Live-code moments
  - Step 11: the bug, then the fix.
+ - After step 11: optional five-minute [radar glow](exercises/extra/radar-reward.md); reduced-motion users see a static card.
  - Step 18: build Signal Forms next to the Reactive version of step 17 (`git diff step-17 step-18`).
  - Step 19: explain why the service survives navigation (step 20).
  - Step 21: `timer` → `map` → `finalize`; explain "state = signal, events over time = RxJS".
@@ -37,10 +39,11 @@ Steps 16–24 are the second half day / self-study. Timings per step are in `sli
 ## Advanced track
  - Start at `./scripts/use-solution.sh --advanced 00` (= main solution 24).
  - `exercises-advanced/` + `slides-advanced/`: eight follow-on steps, each with three levels.
- - 1: fail the HTTP request, show the error, restore the URL and retry. Explain interceptor vs. page responsibility.
+ - 1 (15 min): keep httpResource. Measure requests with an interceptor and finalize; block the JSON URL in Chrome DevTools, reload, unblock and use found.reload(). Explain shared logging vs. page feedback; a duration log is not a success indicator.
  - 2: create/remove a planet, refresh, and show it persists. Corrupt the galaxy-builder-v1 key to demonstrate the warning.
  - 3: keep detail rendering manual in tests; demonstrate viewport-triggered loading in the browser.
  - 4: open /planets/99 to show the resolver redirect, then navigate between valid ids.
+ - After 4: optional 15-minute [orbit reward](exercises-advanced/orbit-reward.md). Click a moving planet, add another, then revisit the orbit. Keep this bonus when continuing to 5; reference restores replace `src/app` and back it up.
  - 5: toggle the scanner offline before navigating. canMatch is not an authorization boundary and does not evict an already-open route.
  - 6: OnPush is already the Angular 22 default. Demonstrate a new input reference, not a promised performance gain.
  - 7: heading, body and actions are projected; events still belong to the parent.

@@ -1,4 +1,12 @@
-# Assignment 17: Reactive Forms
+# Mission 17: Open the planet foundry
+
+**Repair:** Reactive Forms
+
+## Captain's briefing
+
+The crew cannot create a new planet.
+
+**Mission metaphor:** Form controls → validation → planet
 
 **Concept:** `FormBuilder`, `FormGroup`, validators · **Time:** 25 min
 
@@ -133,6 +141,20 @@ Show validation messages only after a field is touched.
 
 - Missing `ReactiveFormsModule` in `imports`.
 - Control name typos.
+
+## Mission result
+
+A valid form creates a new world.
+
+## Predict and verify
+
+What happens when an invalid form is submitted?
+
+<details><summary>Reveal after you try it</summary>
+
+The form marks controls touched and does not emit a planet.
+
+</details>
 
 ## Stuck?
 

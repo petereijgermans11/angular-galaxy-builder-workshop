@@ -1,4 +1,12 @@
-# Assignment 4: A planet card
+# Mission 4: Build the planet scanner
+
+**Repair:** A planet card
+
+## Captain's briefing
+
+Planet readings are hard to read as loose text.
+
+**Mission metaphor:** Readings → card → scanner display
 
 **Concept:** HTML + CSS classes · **Time:** 15 min
 
@@ -64,6 +72,20 @@ Show `{{ resources * 1000 }} tons` as a derived value.
 
 - Class name typo `planet-card`.
 - Strings without quotes in the class.
+
+## Mission result
+
+Your first planet card appears.
+
+## Predict and verify
+
+Does a CSS class store the planet data?
+
+<details><summary>Reveal after you try it</summary>
+
+No. The class styles the HTML; the component holds data.
+
+</details>
 
 ## Stuck?
 

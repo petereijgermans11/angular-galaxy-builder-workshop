@@ -1,4 +1,12 @@
-# Assignment 8: A typed model
+# Mission 8: Standardize the logbook
+
+**Repair:** A typed model
+
+## Captain's briefing
+
+Inconsistent planet records can confuse the crew.
+
+**Mission metaphor:** Planet model → type check → data
 
 **Concept:** TypeScript interface · **Time:** 10 min
 
@@ -86,6 +94,20 @@ Make a typo in a `type` value and read the compiler error.
 
 - Importing from the wrong relative path.
 - Using `any`.
+
+## Mission result
+
+Planet records gain a typed contract.
+
+## Predict and verify
+
+Will a TypeScript interface validate JSON at runtime?
+
+<details><summary>Reveal after you try it</summary>
+
+No. It checks TypeScript during development; external data needs runtime validation.
+
+</details>
 
 ## Stuck?
 

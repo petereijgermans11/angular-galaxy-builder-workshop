@@ -1,4 +1,12 @@
-# Assignment 6: Handle a click
+# Mission 6: Activate the discovery button
+
+**Repair:** Handle a click
+
+## Captain's briefing
+
+The captain cannot change the displayed world.
+
+**Mission metaphor:** Click → method → new reading
 
 **Concept:** Event binding `(click)` · **Time:** 15 min
 
@@ -76,6 +84,22 @@ Add a second button that resets to Mars.
 
 - Calling `changePlanet` without parentheses.
 - Using `onclick` instead of `(click)`.
+
+## Mission result
+
+One click reveals another planet.
+
+**Wow moment:** Click the discovery button and watch the planet change.
+
+## Predict and verify
+
+Does the method run before a click?
+
+<details><summary>Reveal after you try it</summary>
+
+No. The event binding invokes it when the button is clicked.
+
+</details>
 
 ## Stuck?
 

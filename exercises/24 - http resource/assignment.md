@@ -1,4 +1,12 @@
-# Assignment 24: HTTP with httpResource (optional)
+# Mission 24: Receive the telescope feed
+
+**Repair:** HTTP with httpResource (optional)
+
+## Captain's briefing
+
+The station needs planets from outside its local logbook.
+
+**Mission metaphor:** JSON → httpResource → view
 
 **Concept:** `provideHttpClient`, `httpResource` · **Time:** 15 min
 
@@ -97,6 +105,20 @@ Compare with `HttpClient` + `toSignal()`. When would you pick which?
 
 - Forgetting `provideHttpClient()`.
 - Wrong file path - it is served from the root, not from `src/`.
+
+## Mission result
+
+The telescope feed can import planets.
+
+## Predict and verify
+
+What should the console show when the request fails?
+
+<details><summary>Reveal after you try it</summary>
+
+It shows the error state rather than treating failure as an empty result.
+
+</details>
 
 ## Stuck?
 

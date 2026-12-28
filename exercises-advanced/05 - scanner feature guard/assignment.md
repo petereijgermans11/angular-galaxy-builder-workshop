@@ -1,4 +1,12 @@
-# Assignment 5: Gate scanner navigation with canMatch
+# Mission 5: Secure the scanner hatch
+
+**Repair:** Gate scanner navigation with canMatch
+
+## Captain's briefing
+
+An offline scanner should not open on navigation.
+
+**Mission metaphor:** Navigation → canMatch → route
 
 **Concept:** CanMatchFn, UrlTree, feature flag · **Time:** 15 min
 
@@ -130,6 +138,20 @@ Hide the Discover nav link while offline, but keep the guard for direct URLs.
 
 - false lets the router try another matching route; use UrlTree for an explicit redirect.
 - The guard runs on navigation; it does not eject an already-open page.
+
+## Mission result
+
+The offline scanner redirects new visits.
+
+## Predict and verify
+
+Does turning the scanner off eject an already open page?
+
+<details><summary>Reveal after you try it</summary>
+
+No. The guard checks subsequent navigation; it is not backend authorization.
+
+</details>
 
 ## Stuck?
 

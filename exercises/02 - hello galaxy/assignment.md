@@ -1,4 +1,12 @@
-# Assignment 2: Hello Galaxy
+# Mission 2: Identify your ship
+
+**Repair:** Hello Galaxy
+
+## Captain's briefing
+
+The console still shows a generic greeting.
+
+**Mission metaphor:** Template → header → identity
 
 **Concept:** Component, template · **Time:** 10 min
 
@@ -39,6 +47,20 @@ Add an emoji to the title and a footer with the current year (hard-coded).
 
 - Closing tags forgotten.
 - Looking for `index.html` - the app lives in `app.html`.
+
+## Mission result
+
+Your station has a Galaxy Builder header.
+
+## Predict and verify
+
+Will changing the header require a TypeScript method?
+
+<details><summary>Reveal after you try it</summary>
+
+No. Plain HTML can show a static header.
+
+</details>
 
 ## Stuck?
 

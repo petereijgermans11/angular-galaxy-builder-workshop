@@ -1,4 +1,12 @@
-# Assignment 18: Signal Forms - the modern way
+# Mission 18: Upgrade the foundry
+
+**Repair:** Signal Forms - the modern way
+
+## Captain's briefing
+
+The foundry uses a different state model from the rest of the ship.
+
+**Mission metaphor:** Signal model → form fields → submit
 
 **Concept:** `form()`, `[formField]`, schema validators · **Time:** 25 min
 
@@ -147,6 +155,22 @@ Add a custom rule: the name may not be 'Pluto'.
 
 - Forgetting `[formRoot]` so submit reloads the page.
 - Importing from `@angular/forms` instead of `@angular/forms/signals`.
+
+## Mission result
+
+The creator now uses Signal Forms.
+
+**Wow moment:** Create a planet and see it join your galaxy.
+
+## Predict and verify
+
+Does [formField] need a separate input handler?
+
+<details><summary>Reveal after you try it</summary>
+
+No. It connects the field to the model signal.
+
+</details>
 
 ## Stuck?
 

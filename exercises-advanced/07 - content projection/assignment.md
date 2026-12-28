@@ -1,4 +1,12 @@
-# Assignment 7: Reusable mission panels with ng-content
+# Mission 7: Reuse the mission panels
+
+**Repair:** Reusable mission panels with ng-content
+
+## Captain's briefing
+
+The detail panel and scanner duplicate their surrounding layout.
+
+**Mission metaphor:** Parent content → slots → panel
 
 **Concept:** Named and default projection slots · **Time:** 20 min
 
@@ -121,6 +129,20 @@ Add an optional status slot and reuse it on both pages.
 
 - Import the standalone wrapper in each consuming component.
 - The projection selector must match the projected element.
+
+## Mission result
+
+Two consoles share a panel layout.
+
+## Predict and verify
+
+Who handles a click on a projected button?
+
+<details><summary>Reveal after you try it</summary>
+
+The parent that supplied the button still owns its event handler.
+
+</details>
 
 ## Stuck?
 

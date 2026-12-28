@@ -1,4 +1,12 @@
-# Assignment 16: Container components
+# Mission 16: Organize the bridge
+
+**Repair:** Container components
+
+## Captain's briefing
+
+The root console is carrying all the feature logic.
+
+**Mission metaphor:** App shell → Planets → cards
 
 **Concept:** Smart vs. presentational components · **Time:** 15 min
 
@@ -141,6 +149,20 @@ Draw the component tree on paper.
 
 - Leaving duplicated code in `App`.
 - Circular imports.
+
+## Mission result
+
+The bridge gains a clear component tree.
+
+## Predict and verify
+
+Which component coordinates cards and details?
+
+<details><summary>Reveal after you try it</summary>
+
+The Planets container owns the feature state and coordinates children.
+
+</details>
 
 ## Stuck?
 

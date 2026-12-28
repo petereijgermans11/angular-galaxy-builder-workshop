@@ -1,4 +1,12 @@
-# Assignment 5: Property & class binding
+# Mission 5: Turn on life detection
+
+**Repair:** Property & class binding
+
+## Captain's briefing
+
+The scanner cannot highlight a living world.
+
+**Mission metaphor:** Data → property binding → indicator
 
 **Concept:** `[property]`, `[class.x]` · **Time:** 15 min
 
@@ -67,6 +75,20 @@ Show a `👽 life!` badge only when `hasLife` is true - using a ternary in `{{ }
 
 - Writing `class.life="hasLife"` without brackets.
 - Using quotes around the expression twice.
+
+## Mission result
+
+The card responds to the life value.
+
+## Predict and verify
+
+What changes when hasLife becomes false?
+
+<details><summary>Reveal after you try it</summary>
+
+The life class is removed and the card's styling changes.
+
+</details>
 
 ## Stuck?
 

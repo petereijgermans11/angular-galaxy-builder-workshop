@@ -1,4 +1,12 @@
-# Assignment 14: Planet card component
+# Mission 14: Build reusable displays
+
+**Repair:** Planet card component
+
+## Captain's briefing
+
+One large template is becoming difficult to maintain.
+
+**Mission metaphor:** Parent data → input → card
 
 **Concept:** Component, `input()` · **Time:** 20 min
 
@@ -147,6 +155,20 @@ Make a second use of the card: show the selected planet in a big version.
 
 - Not adding the component to `imports`.
 - Reading `planet` instead of `planet()`.
+
+## Mission result
+
+Reusable cards light up across the chart.
+
+## Predict and verify
+
+Who owns the list after extracting the card?
+
+<details><summary>Reveal after you try it</summary>
+
+The parent still owns the list; the card receives one planet.
+
+</details>
 
 ## Stuck?
 

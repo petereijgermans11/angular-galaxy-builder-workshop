@@ -1,4 +1,12 @@
-# Assignment 15: Component output
+# Mission 15: Connect the crew's controls
+
+**Repair:** Component output
+
+## Captain's briefing
+
+A card cannot report a captain's action to its parent.
+
+**Mission metaphor:** Card → output → parent
 
 **Concept:** `output()` · **Time:** 15 min
 
@@ -151,6 +159,20 @@ Add a 'Favorite' output and keep a favourites count in the parent.
 
 - Calling `removed.emit` without a value.
 - Forgetting `$event`.
+
+## Mission result
+
+Card buttons report selection and removal.
+
+## Predict and verify
+
+What does $event contain when Remove is clicked?
+
+<details><summary>Reveal after you try it</summary>
+
+The card emits the Planet; the parent uses its id.
+
+</details>
 
 ## Stuck?
 

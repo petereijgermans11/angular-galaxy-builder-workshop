@@ -1,4 +1,12 @@
-# Assignment 13: Search & filter
+# Mission 13: Tune the scanner
+
+**Repair:** Search & filter
+
+## Captain's briefing
+
+The crew cannot find a planet in a crowded chart.
+
+**Mission metaphor:** Search + type → filter → cards
 
 **Concept:** Signals as input state · **Time:** 15 min
 
@@ -182,6 +190,20 @@ Add a 'Only worlds with life' checkbox.
 
 - Looping over `planets()` instead of `filteredPlanets()`.
 - Reading `event.target.value` without a cast.
+
+## Mission result
+
+The chart responds as you search.
+
+## Predict and verify
+
+Does filtering delete planets from the source?
+
+<details><summary>Reveal after you try it</summary>
+
+No. It derives a visible list without deleting the source data.
+
+</details>
 
 ## Stuck?
 

@@ -1,4 +1,12 @@
-# Assignment 1: Start the project
+# Mission 1: Wake the station
+
+**Repair:** Start the project
+
+## Captain's briefing
+
+The captain's console is offline.
+
+**Mission metaphor:** Starter → CLI → live console
 
 **Concept:** Angular CLI, project structure · **Time:** 15 min
 
@@ -49,6 +57,20 @@ Open `src/styles.scss` and change the accent color variable. What changes?
 
 - Forgetting `npm install`.
 - Editing files in `dist/` instead of `src/`.
+
+## Mission result
+
+The console lights up in your browser.
+
+## Predict and verify
+
+What happens when you save the template?
+
+<details><summary>Reveal after you try it</summary>
+
+The development server rebuilds and the browser updates.
+
+</details>
 
 ## Stuck?
 

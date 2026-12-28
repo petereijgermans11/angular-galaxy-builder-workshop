@@ -5,6 +5,7 @@ from pptx import Presentation
 import build
 import concepts
 import deep_dives
+import missions
 
 
 class ConceptSlidesTest(unittest.TestCase):
@@ -24,16 +25,17 @@ class ConceptSlidesTest(unittest.TestCase):
                         [shape.text for shape in slide.shapes if shape.has_text_frame]
                         for slide in prs.slides
                     ]
-                    self.assertTrue(any(" · CONCEPT" in text for text in slides[1]))
-                    self.assertIn("Follow along", slides[2])
+                    self.assertTrue(any(" · MISSION BRIEFING" in text for text in slides[0]))
+                    self.assertTrue(any(" · CONCEPT" in text for text in slides[2]))
+                    self.assertIn("Follow along", slides[3])
                     self.assertEqual(
                         sum(any(" · CONCEPT" in text for text in slide) for slide in slides),
                         1,
                     )
                     if explanations[step["n"]] is not None:
-                        self.assertIn("WHAT IS IT?", slides[1])
-                        self.assertIn("WHY USE IT?", slides[1])
-                    for shape in prs.slides[1].shapes:
+                        self.assertIn("WHAT IS IT?", slides[2])
+                        self.assertIn("WHY USE IT?", slides[2])
+                    for shape in prs.slides[2].shapes:
                         self.assertGreaterEqual(shape.left, 0)
                         self.assertGreaterEqual(shape.top, 0)
                         self.assertLessEqual(shape.left + shape.width, prs.slide_width)
@@ -65,8 +67,8 @@ class ConceptSlidesTest(unittest.TestCase):
                     [shape.text for shape in slide.shapes if shape.has_text_frame]
                     for slide in prs.slides
                 ]
-                self.assertIn("Follow along", texts[2])
-                self.assertIn(detail["title"], texts[3])
+                self.assertIn("Follow along", texts[3])
+                self.assertIn(detail["title"], texts[4])
 
     def test_container_template_keeps_hand_edited_slides(self):
         build.CFG.update(solutions="solutions", flag="")
@@ -74,10 +76,77 @@ class ConceptSlidesTest(unittest.TestCase):
         build.add_step(prs, build.main_track.STEPS[15])
         template = Presentation(build.ROOT / "slides/build/container-components.pptx")
         actual_slides = list(prs.slides)
-        del actual_slides[3]
+        del actual_slides[-1]
+        del actual_slides[4]
+        del actual_slides[0]
         for actual, expected in zip(actual_slides, template.slides, strict=True):
             for shape, original in zip(actual.shapes, expected.shapes, strict=True):
                 self.assertEqual(shape.element.xml, original.element.xml)
+
+    def test_starting_project_template_keeps_hand_edited_slides(self):
+        build.CFG.update(solutions="solutions", flag="")
+        prs = build.new_prs()
+        build.add_step(prs, build.main_track.STEPS[0])
+        template = Presentation(build.ROOT / "slides/build/starting-project.pptx")
+        for actual, expected in zip(list(prs.slides)[1:-1], template.slides, strict=True):
+            for shape, original in zip(actual.shapes, expected.shapes, strict=True):
+                self.assertEqual(shape.element.xml, original.element.xml)
+
+    def test_every_mission_has_briefing_prediction_and_reward(self):
+        for track, data, flag in (
+            (build.main_track, missions.MAIN, ""),
+            (build.adv_track, missions.ADVANCED, "--advanced "),
+        ):
+            build.CFG.update(solutions="solutions-advanced" if flag else "solutions",
+                             slides="slides-advanced" if flag else "slides", flag=flag)
+            self.assertEqual(set(data), {step["n"] for step in track.STEPS})
+            for step in track.STEPS:
+                with self.subTest(track=flag, step=step["n"]):
+                    title, problem, metaphor, question, answer, reward = data[step["n"]]
+                    self.assertTrue(all((title, problem, metaphor, question, answer, reward)))
+                    self.assertEqual(len(metaphor.split(" → ")), 3)
+                    markdown, _ = build.md_for(step)
+                    for expected in (title, problem, metaphor, question, answer, reward):
+                        self.assertIn(expected, markdown)
+                    prs = build.new_prs()
+                    build.add_step(prs, step)
+                    texts = [[sh.text for sh in slide.shapes if sh.has_text_frame]
+                             for slide in prs.slides]
+                    self.assertIn(title, texts[0])
+                    predictions = [i for i, row in enumerate(texts) if question in row]
+                    self.assertEqual(len(predictions), 1)
+                    self.assertGreater(predictions[0], next(i for i, row in enumerate(texts)
+                                                           if "Follow along" in row))
+                    self.assertIn(answer, prs.slides[predictions[0]].notes_slide.notes_text_frame.text)
+                    for slide in (prs.slides[0], prs.slides[predictions[0]]):
+                        for shape in slide.shapes:
+                            self.assertGreaterEqual(shape.left, 0)
+                            self.assertGreaterEqual(shape.top, 0)
+                            self.assertLessEqual(shape.left + shape.width, prs.slide_width)
+                            self.assertLessEqual(shape.top + shape.height, prs.slide_height)
+
+    def test_telescope_repair_keeps_http_resource(self):
+        build.CFG.update(solutions="solutions-advanced", slides="slides-advanced", flag="--advanced ")
+        step = build.adv_track.STEPS[0]
+        self.assertEqual(step["minutes"], 15)
+        markdown, _ = build.md_for(step)
+        self.assertIn("## Test the repair", markdown)
+        self.assertIn("found.reload()", markdown)
+        self.assertNotIn("Replace httpResource", markdown)
+        prs = build.new_prs()
+        build.add_step(prs, step)
+        self.assertTrue(any(any(sh.has_text_frame and sh.text == "Test the repair"
+                                for sh in slide.shapes) for slide in prs.slides))
+        for folder in sorted((build.ROOT / "solutions-advanced").glob("0[1-8] - *")):
+            with self.subTest(snapshot=folder.name):
+                code = (folder / "app/features/import/import.ts").read_text()
+                html = (folder / "app/features/import/import.html").read_text()
+                interceptor = (folder / "app/core/http/telescope.interceptor.ts").read_text()
+                self.assertIn("httpResource<NewPlanet[]>", code)
+                self.assertNotIn("subscribe(", code)
+                self.assertNotIn("takeUntilDestroyed", code)
+                self.assertIn('found.reload()', html)
+                self.assertIn("finalize(() => console.log", interceptor)
 
 
 if __name__ == "__main__":

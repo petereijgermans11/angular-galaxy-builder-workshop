@@ -1,6 +1,7 @@
 # Advanced 0: Start from the finished main track
 
-This track extends Galaxy Builder. It does not repeat the beginner assignments.
+Captain, your station is running. Now repair the telescope, memory and navigation
+systems. This track extends Galaxy Builder; it does not repeat the beginner assignments.
 
 ## Why
 
@@ -26,9 +27,11 @@ Identify which code uses signals for state and which uses RxJS for events over t
 
 ## New outcome
 
-The eight advanced steps add retryable HTTP, persisted galaxy state, deferred details,
+The eight advanced steps add request timing and httpResource retry, persisted galaxy state, deferred details,
 resolved routes, a scanner feature guard, explicit OnPush, projected panels and resource badges.
 OnPush is already the Angular 22 default; that step teaches when updates occur.
+After step 4, take the optional [orbit mission reward](../orbit-reward.md): make your
+planets circle a sun and navigate to their detail pages.
 
 ## Stuck?
 

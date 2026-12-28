@@ -1,4 +1,12 @@
-# Assignment 11: Signals - why and how
+# Mission 11: Repair the live radar
+
+**Repair:** Signals - why and how
+
+## Captain's briefing
+
+A delayed discovery can fail to appear in the zoneless view.
+
+**Mission metaphor:** Timer → signal update → view
 
 **Concept:** `signal()`, `.set()`, `.update()` · **Time:** 25 min
 
@@ -145,6 +153,24 @@ Explain in one sentence why `planets.update(p => [...p, x])` works and `p.push(x
 
 - Forgetting `()` in the template.
 - Mutating with `push` inside `update`.
+
+## Mission result
+
+A delayed planet appears on the radar.
+
+**Wow moment:** Wait 1.5 seconds: a new planet appears without reloading.
+
+## Predict and verify
+
+After switching to a signal, what happens after 1.5 seconds?
+
+<details><summary>Reveal after you try it</summary>
+
+A new immutable signal value notifies Angular and the planet appears.
+
+</details>
+
+**Mission reward:** [Light up the radar](../extra/radar-reward.md) (optional, about 5 minutes).
 
 ## Stuck?
 

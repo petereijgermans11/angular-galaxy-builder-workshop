@@ -1,6 +1,6 @@
 # 🌌 Galaxy Builder — Angular Workshop
 
-**Build your own universe with modern Angular — one small step at a time.**
+**Captain, repair your space station and bring its galaxy to life — one Angular step at a time.**
 
 You build one app: an interactive space-exploration app with planet cards, search and filter,
 a planet creator, a dashboard and a scanner that discovers new worlds.
@@ -9,8 +9,14 @@ Didactic idea: **first build something visible, then add one new Angular concept
 No Signals, Services, Routing and Forms all at once. Signals only appear in step 11, when you
 hit a real bug that they solve.
 
-Every assignment has three levels: **Follow along** → **Try it yourself** → **Challenge**,
-and its own slide deck (`slides/`) showing *how* to implement it and *why*.
+Each mission begins with a problem and a small visual metaphor. Repair it through
+**Follow along** → **Try it yourself** → **Challenge**, then predict and verify the result.
+Each step has its own slide deck (`slides/`) showing *how* to implement it and *why*.
+
+Optional rewards: after main step 11, [light up the radar](exercises/extra/radar-reward.md);
+after advanced step 4, [make your planets orbit](exercises-advanced/orbit-reward.md)
+and click through to their pages. The orbit bonus takes about 15 minutes and is not
+part of the numbered solution snapshots.
 
 ## The 24 steps
 
@@ -52,14 +58,15 @@ or API key is needed. Each assignment has three levels and a PPTX in `slides-adv
 
 | # | Step | Visible result |
 | --- | --- | --- |
-| 1 | HttpClient, interceptor, error recovery | Telescope header and a working retry button |
-| 2 | `effect()` + localStorage | Created/removed planets survive refresh |
-| 3 | `@defer` | Inline details load on viewport |
-| 4 | Resolver | Planet resolved before rendering; unknown ids redirect |
-| 5 | `canMatch` | Offline scanner redirects to Dashboard |
-| 6 | Explicit OnPush + immutable inputs | Input-update example with tests |
-| 7 | `ng-content` | Shared layout for details and scanner |
-| 8 | Custom pipe | Poor / Rich / Legendary resource badges |
+| 1 | The telescope is malfunctioning | Request timing and httpResource retry |
+| 2 | The ship loses its memory | `effect()` and localStorage |
+| 3 | Save power: scan when needed | `@defer` |
+| 4 | No jump without coordinates | Resolver |
+| ★ | Your galaxy comes to life | Optional orbit reward |
+| 5 | Secure the scanner hatch | `canMatch` |
+| 6 | Refresh the bridge displays | Explicit OnPush and immutable inputs |
+| 7 | Reuse the mission panels | `ng-content` |
+| 8 | Decode resource readings | Custom pipe |
 
 Angular 22 already enables OnPush by default: step 6 explains the contract, not an extra speedup.
 The scanner guard is a UI feature flag, not backend authorization. Persistence failures are displayed;
@@ -143,10 +150,11 @@ with code pulled from the real solutions (new lines in green). Speaker notes con
 Each step includes a concept slide before Follow along. Edit the explanations and diagrams in
 `slides/build/concepts.py`; the hand-authored property-binding comparison is preserved as the
 editable template `slides/build/property-binding-concept.pptx`.
-The hand-edited step 16 deck is preserved in `slides/build/container-components.pptx`;
-edit that template to change its existing slides.
+The hand-edited steps 1 and 16 are preserved in `slides/build/starting-project.pptx`
+and `slides/build/container-components.pptx`; edit those templates to change their existing slides.
 Additional explanations and understanding checks shared by assignments and slides live in
 `slides/build/deep_dives.py`.
+Mission briefings, metaphors, predictions and visible results live in `slides/build/missions.py`.
 Run `python slides/build/build.py --advanced` to rebuild only the continuation.
 Advanced code is paginated rather than cut off.
 

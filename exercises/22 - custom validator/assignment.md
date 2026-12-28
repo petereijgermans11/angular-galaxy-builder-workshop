@@ -1,4 +1,12 @@
-# Assignment 22: A custom validator
+# Mission 22: Block forbidden coordinates
+
+**Repair:** A custom validator
+
+## Captain's briefing
+
+The foundry accepts a planet name forbidden by mission rules.
+
+**Mission metaphor:** Name → validator → feedback
 
 **Concept:** `validate()` · **Time:** 10 min
 
@@ -100,6 +108,20 @@ Make a validator that checks the name is not already used in the `Galaxy` servic
 
 - Returning `null` or `false` instead of `undefined`.
 - Forgetting the `kind` - the error list needs a unique key.
+
+## Mission result
+
+The foundry reports a mission-rule violation.
+
+## Predict and verify
+
+What happens if the name is Pluto?
+
+<details><summary>Reveal after you try it</summary>
+
+The validator reports an error and the form stays invalid.
+
+</details>
 
 ## Stuck?
 

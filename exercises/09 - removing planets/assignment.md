@@ -1,4 +1,12 @@
-# Assignment 9: Remove a planet
+# Mission 9: Clear a false reading
+
+**Repair:** Remove a planet
+
+## Captain's briefing
+
+A removed planet remains in the chart.
+
+**Mission metaphor:** Remove click → filter → new list
 
 **Concept:** Event with argument, immutable update · **Time:** 15 min
 
@@ -84,6 +92,20 @@ Ask `confirm()` before removing.
 
 - Using `splice` and wondering why it is hard to follow.
 - Passing the whole planet instead of the id.
+
+## Mission result
+
+The chart responds to removal.
+
+## Predict and verify
+
+Which planet disappears when its id is passed?
+
+<details><summary>Reveal after you try it</summary>
+
+The matching planet is excluded from the new array.
+
+</details>
 
 ## Stuck?
 

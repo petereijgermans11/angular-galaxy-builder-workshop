@@ -6,12 +6,14 @@ import { Import } from './import';
 import { telescopeInterceptor } from '../../core/http/telescope.interceptor';
 
 describe('Import', () => {
+  beforeEach(() => vi.spyOn(console, 'log').mockImplementation(() => {}));
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [provideHttpClient(withInterceptors([telescopeInterceptor])), provideHttpClientTesting()],
     }),
   );
   afterEach(() => TestBed.inject(HttpTestingController).verify());
+  afterEach(() => vi.restoreAllMocks());
 
   it('loads planets over HTTP and adds them to the galaxy', async () => {
     const fixture = TestBed.createComponent(Import);
@@ -21,11 +23,12 @@ describe('Import', () => {
     TestBed.tick();
 
     const request = http.expectOne('extra-planets.json');
-    expect(request.request.headers.get('X-Telescope')).toBe('Galaxy Builder');
+    expect(request.request.headers.has('X-Telescope')).toBe(false);
     request.flush([
       { name: 'Hoth', type: 'Ice', climate: 'Frozen', resources: 40, hasLife: false },
     ]);
     await fixture.whenStable();
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/^📡 extra-planets\.json: \d+ ms$/));
 
     const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).toContain('Hoth');
@@ -42,13 +45,22 @@ describe('Import', () => {
 
     http.expectOne('extra-planets.json').flush('nope', { status: 500, statusText: 'Server Error' });
     await fixture.whenStable();
+    expect(console.log).toHaveBeenCalledTimes(1);
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Could not load');
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('button')?.textContent).toContain('Try again');
     element.querySelector('button')!.click();
-    http.expectOne('extra-planets.json').flush([]);
+    fixture.detectChanges();
+    await Promise.resolve();
+    TestBed.tick();
+    expect(element.textContent).toContain('Loading');
+    http.expectOne('extra-planets.json').flush([
+      { name: 'Hoth', type: 'Ice', climate: 'Frozen', resources: 40, hasLife: false },
+    ]);
     await fixture.whenStable();
     expect(element.querySelector('.error')).toBeNull();
+    expect(element.textContent).toContain('Hoth');
+    expect(console.log).toHaveBeenCalledTimes(2);
   });
 });

@@ -1,4 +1,12 @@
-# Assignment 3: One planet
+# Mission 3: Name the first world
+
+**Repair:** One planet
+
+## Captain's briefing
+
+The display cannot yet show a planet from the logbook.
+
+**Mission metaphor:** Class → interpolation → screen
 
 **Concept:** Interpolation `{{ }}` · **Time:** 10 min
 
@@ -55,6 +63,20 @@ Show a calculation in the template, for example `{{ 2 * 3 }}` or `{{ planetName.
 
 - Typing `{planetName}` with one brace.
 - Property name typo - the template is checked at build time.
+
+## Mission result
+
+Mars appears on the console.
+
+## Predict and verify
+
+What happens if the class name changes?
+
+<details><summary>Reveal after you try it</summary>
+
+The interpolated text follows the property.
+
+</details>
 
 ## Stuck?
 

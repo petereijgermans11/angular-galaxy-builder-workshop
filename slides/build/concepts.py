@@ -98,10 +98,10 @@ MAIN = {
 }
 
 ADVANCED = {
-    1: ("HttpClient requests use an interceptor pipeline and an Observable.",
-        "Shared request behavior stays separate from page-level error and retry UI.",
-        "Request and recovery", ["Import page", "Interceptor → HTTP", "Success / error → retry"],
-        "The request runs on subscription; finalize clears the loading state."),
+    1: ("An interceptor measures every HTTP request; httpResource manages the read.",
+        "Shared logging stays separate from the page's error feedback and retry.",
+        "Request and recovery", ["httpResource", "Interceptor → HTTP", "Error → reload()"],
+        "finalize logs on completion, error or cancellation; it does not imply success."),
     2: ("effect() synchronizes signal state with browser storage.",
         "Validated saved planets survive a refresh without hiding storage errors.",
         "Restore before saving", ["Read + validate", "Galaxy signal", "effect → storage"],

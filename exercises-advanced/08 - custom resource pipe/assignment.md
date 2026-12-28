@@ -1,4 +1,12 @@
-# Assignment 8: A custom resource-level pipe
+# Mission 8: Decode resource readings
+
+**Repair:** A custom resource-level pipe
+
+## Captain's briefing
+
+Raw resource numbers do not convey their level at a glance.
+
+**Mission metaphor:** Number → pipe → label
 
 **Concept:** PipeTransform, pure pipes, boundary tests · **Time:** 15 min
 
@@ -107,6 +115,20 @@ Add a separate directive for a resource badge's color.
 
 - Forgetting the pipe in the component's imports.
 - Do not put state changes or HTTP calls in a pipe.
+
+## Mission result
+
+Cards show readable resource badges.
+
+## Predict and verify
+
+Which label does 80 receive?
+
+<details><summary>Reveal after you try it</summary>
+
+Legendary: values 80 and above use that label.
+
+</details>
 
 ## Stuck?
 
