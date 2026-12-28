@@ -441,13 +441,30 @@ def add_step(prs, step):
     if not CFG["flag"] and n in (1, 16):
         template = "starting-project.pptx" if n == 1 else "container-components.pptx"
         original = Presentation(ROOT / "slides/build" / template)
-        for i, slide in enumerate(original.slides):
+        included_files = set()
+        template_slides = list(original.slides)
+        code_indices = [i for i, slide in enumerate(template_slides)
+                        if any(shape.has_text_frame and shape.text == f"STEP {n} · CODE"
+                               for shape in slide.shapes)]
+        if not code_indices:
+            raise ValueError(f"No code slides in {template}")
+        for i, slide in enumerate(template_slides):
             texts = [shape.text for shape in slide.shapes if shape.has_text_frame]
             if f"STEP {n} · CODE" in texts:
                 rel = next((name for name in step["files"] if name in texts), None)
                 if rel is None:
                     raise ValueError(f"Unknown code slide in {template}: {texts}")
                 code_slide(prs, step, rel, f"Type this live. {step['why']}")
+                included_files.add(rel)
+                if i == code_indices[-1]:
+                    for missing in step["files"]:
+                        if missing not in included_files:
+                            code_slide(prs, step, missing, f"Type this live. {step['why']}")
+                            included_files.add(missing)
+            elif n == 16 and f"STEP {n} · LEVEL 1" in texts:
+                s = base(prs, f"Step {n} · level 1", "Follow along",
+                         f"Walk through slowly. WHY: {step['why']}")
+                bullets(s, step["follow"], 0.6, 1.9, 12, 22, numbered=True)
             else:
                 copy_editable_slide(prs, slide)
             if i == 2:

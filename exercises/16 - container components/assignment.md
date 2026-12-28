@@ -26,9 +26,11 @@ Further reading: [Angular style guide](https://angular.dev/style-guide)
 
 ## Level 1 - Follow along
 
-1. Generate `features/planets/planets` and `planet-detail`.
+1. Generate `features/planets/planets` and `features/planets/planet-detail`.
 2. Move state, methods and markup from `App` into `Planets`.
-3. `App` becomes a header + `<app-planets />`.
+3. Move the selected planet details into `PlanetDetail` with a required `planet` input.
+4. Import `PlanetDetail` in `Planets` and render it for the selected planet.
+5. `App` becomes a header + `<app-planets />`.
 
 Code (added or changed lines are what matters):
 
@@ -131,6 +133,100 @@ export class Planets {
     }, 1500);
   }
 }
+```
+
+`features/planets/planets.html`
+
+```html
+<section class="stats">
+  <article class="stat-card">
+    <div class="value">{{ planetCount() }}</div>
+    <div class="label">Discovered planets</div>
+  </article>
+  <article class="stat-card">
+    <div class="value">{{ totalResources() }}</div>
+    <div class="label">Total resources</div>
+  </article>
+  <article class="stat-card">
+    <div class="value">{{ livingWorlds() }}</div>
+    <div class="label">Worlds with life 👽</div>
+  </article>
+</section>
+
+<h2>Your planets</h2>
+
+<div class="toolbar">
+  <input placeholder="Search planets..." (input)="onSearch($event)" />
+  <select (change)="onTypeChange($event)">
+    <option value="All">All types</option>
+    @for (type of planetTypes; track type) {
+      <option [value]="type">{{ emoji[type] }} {{ type }}</option>
+    }
+  </select>
+  <button (click)="discoverLater()">🚀 Discover a planet (takes 1.5s)</button>
+</div>
+<p class="muted">Showing {{ filteredPlanets().length }} of {{ planetCount() }} planets</p>
+
+<div class="planet-grid">
+  @for (planet of filteredPlanets(); track planet.id) {
+    <app-planet-card
+      [planet]="planet"
+      (selected)="selectPlanet($event)"
+      (removed)="removePlanet($event.id)"
+    />
+  } @empty {
+    <p class="muted">No planets match your search.</p>
+  }
+</div>
+
+@if (selectedPlanet(); as planet) {
+  <div style="margin-top: 24px">
+    <app-planet-detail [planet]="planet" />
+  </div>
+}
+```
+
+`features/planets/planet-detail/planet-detail.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+import { PLANET_EMOJI, Planet } from '../../../core/models/planet.model';
+
+@Component({
+  selector: 'app-planet-detail',
+  templateUrl: './planet-detail.html',
+})
+export class PlanetDetail {
+  readonly planet = input.required<Planet>();
+  protected emoji = PLANET_EMOJI;
+}
+```
+
+`features/planets/planet-detail/planet-detail.html`
+
+```html
+<section class="panel">
+  <h2>{{ emoji[planet().type] }} {{ planet().name }}</h2>
+  <div>Id: {{ planet().id }}</div>
+  <div>Type: {{ planet().type }}</div>
+  <div>Climate: {{ planet().climate }}</div>
+  <div>Resources: {{ planet().resources }}</div>
+
+  @switch (planet().type) {
+    @case ('Terrestrial') {
+      <p class="muted">A rocky world with a solid surface. Perfect for a colony.</p>
+    }
+    @case ('Gas Giant') {
+      <p class="muted">No surface to land on. Bring a very strong spaceship.</p>
+    }
+    @case ('Ice') {
+      <p class="muted">Frozen oceans hide valuable water reserves.</p>
+    }
+    @case ('Desert') {
+      <p class="muted">Dry, dusty and sunny. Pack lots of water.</p>
+    }
+  }
+</section>
 ```
 
 ## Check your understanding

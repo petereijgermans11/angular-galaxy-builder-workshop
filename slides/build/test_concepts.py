@@ -10,6 +10,25 @@ import missions
 
 
 class ConceptSlidesTest(unittest.TestCase):
+    def test_step_16_includes_detail_and_parent_template(self):
+        build.CFG.update(solutions="solutions", slides="slides", flag="")
+        step = build.main_track.STEPS[15]
+        required = ("features/planets/planets.html",
+                    "features/planets/planet-detail/planet-detail.ts",
+                    "features/planets/planet-detail/planet-detail.html")
+        for path in required:
+            self.assertIn(path, step["files"])
+        markdown, _ = build.md_for(step)
+        self.assertIn('<app-planet-detail [planet]="planet" />', markdown)
+        self.assertIn("readonly planet = input.required<Planet>();", markdown)
+        prs = build.new_prs()
+        build.add_step(prs, step)
+        texts = [shape.text for slide in prs.slides for shape in slide.shapes
+                 if shape.has_text_frame]
+        for path in required:
+            self.assertIn(path, texts)
+        self.assertTrue(any("Import PlanetDetail" in text for text in texts))
+
     def test_signals_experiment_precedes_explanation_and_fix(self):
         build.CFG.update(solutions="solutions", slides="slides", flag="")
         step = build.main_track.STEPS[10]
@@ -218,9 +237,10 @@ class ConceptSlidesTest(unittest.TestCase):
         template = Presentation(build.ROOT / "slides/build/container-components.pptx")
         actual_slides = [slide for slide in list(prs.slides)[1:-1]
                          if not any(sh.has_text_frame and (" · CODE · PAGE " in sh.text or
-                                    sh.text == deep_dives.MAIN[16]["title"]) for sh in slide.shapes)]
+                                    sh.text == deep_dives.MAIN[16]["title"] or
+                                    sh.text == "STEP 16 · LEVEL 1") for sh in slide.shapes)]
         template_slides = [slide for slide in template.slides
-                           if not any(sh.has_text_frame and sh.text == "STEP 16 · CODE"
+                           if not any(sh.has_text_frame and sh.text in ("STEP 16 · CODE", "STEP 16 · LEVEL 1")
                                       for sh in slide.shapes)]
         for actual, expected in zip(actual_slides, template_slides, strict=True):
             for shape, original in zip(actual.shapes, expected.shapes, strict=True):
