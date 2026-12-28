@@ -176,6 +176,8 @@ The computed values reflect the updated planet list.
 
 </details>
 
+**Mission reward:** [Power up the station](../extra/energy-reward.md) (optional, about 10 minutes).
+
 ## Stuck?
 
 ```bash

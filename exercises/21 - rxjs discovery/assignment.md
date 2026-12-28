@@ -154,6 +154,8 @@ After the timer emits, the subscription updates the galaxy.
 
 </details>
 
+**Mission reward:** [Launch the deep-space radar](../extra/probe-reward.md) (optional, about 5 minutes).
+
 ## Stuck?
 
 ```bash

@@ -9,6 +9,49 @@ import missions
 
 
 class ConceptSlidesTest(unittest.TestCase):
+    def test_main_step_21_has_probe_reward(self):
+        build.CFG.update(solutions="solutions", slides="slides", flag="")
+        step = build.main_track.STEPS[20]
+        markdown, _ = build.md_for(step)
+        self.assertIn("../extra/probe-reward.md", markdown)
+        prs = build.new_prs()
+        build.add_step(prs, step)
+        self.assertTrue(any(any(sh.has_text_frame and sh.text == "Launch the deep-space radar"
+                               for sh in s.shapes) for s in prs.slides))
+
+    def test_main_step_14_has_hologram_reward(self):
+        build.CFG.update(solutions="solutions", slides="slides", flag="")
+        step = build.main_track.STEPS[13]
+        markdown, _ = build.md_for(step)
+        self.assertIn("../extra/hologram-reward.md", markdown)
+        prs = build.new_prs()
+        build.add_step(prs, step)
+        slides = [s for s in prs.slides if any(sh.has_text_frame and
+                  sh.text == "Activate holographic displays" for sh in s.shapes)]
+        self.assertEqual(len(slides), 1)
+        for shape in slides[0].shapes:
+            self.assertLessEqual(shape.left + shape.width, prs.slide_width)
+            self.assertLessEqual(shape.top + shape.height, prs.slide_height)
+        css = (build.ROOT / "examples/hologram/hologram.scss").read_text()
+        self.assertIn("prefers-reduced-motion: no-preference", css)
+        self.assertIn(":focus-visible", css)
+        self.assertIn("pointer-events: none", css)
+        self.assertIn(".planet-card.hologram.life", css)
+
+    def test_main_step_12_has_energy_reward(self):
+        build.CFG.update(solutions="solutions", slides="slides", flag="")
+        step = build.main_track.STEPS[11]
+        markdown, _ = build.md_for(step)
+        self.assertIn("../extra/energy-reward.md", markdown)
+        prs = build.new_prs()
+        build.add_step(prs, step)
+        titles = [sh.text for s in prs.slides for sh in s.shapes if sh.has_text_frame]
+        self.assertIn("Power up the station", titles)
+        self.assertIn("Follow exercises/extra/energy-reward.md", titles)
+        build.CFG.update(solutions="solutions-advanced", slides="slides-advanced", flag="--advanced ")
+        markdown, _ = build.md_for(build.adv_track.STEPS[0])
+        self.assertNotIn("energy-reward.md", markdown)
+
     def test_every_step_has_one_concept_before_follow_along(self):
         tracks = (
             (build.main_track, concepts.MAIN, "solutions", ""),

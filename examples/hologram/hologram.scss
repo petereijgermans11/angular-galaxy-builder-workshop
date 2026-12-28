@@ -1,0 +1,122 @@
+.planet-card.hologram {
+  --holo-accent: #22d3ee;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 280px;
+  border: 1px solid var(--holo-accent);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 90% 0%, #8b5cf633, transparent 60%),
+    linear-gradient(145deg, #142344, #080d1e 75%);
+  color: #f1f5f9;
+  box-shadow: inset 0 1px 0 #ffffff1a, 0 12px 28px #02061766;
+  transform: none;
+  transition: none;
+  cursor: default;
+}
+
+.planet-card.hologram.life {
+  --holo-accent: #34d399;
+}
+
+.planet-card.hologram::before,
+.planet-card.hologram::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.planet-card.hologram::before {
+  background: repeating-linear-gradient(
+    0deg, transparent 0 5px, #22d3ee0a 5px 6px
+  );
+}
+
+.planet-card.hologram::after {
+  background: linear-gradient(115deg, transparent 35%, #ffffff26 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+
+.planet-card.hologram .emoji {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 18px;
+  border: 1px solid #ffffff26;
+  border-radius: 50%;
+  background: radial-gradient(circle, #22d3ee26, #8b5cf61a 60%, transparent);
+  box-shadow: 0 0 28px #22d3ee1a;
+  font-size: 2.8rem;
+}
+
+.planet-card.hologram h3 {
+  color: #f8fafc;
+  letter-spacing: 0.04em;
+}
+
+.planet-card.hologram p {
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.planet-card.hologram:focus-visible {
+  outline: 3px solid #f8fafc;
+  outline-offset: 4px;
+}
+
+.planet-card.hologram:focus-within {
+  box-shadow: inset 0 1px 0 #ffffff33, 0 0 24px #22d3ee40, 0 16px 36px #02061780;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .planet-card.hologram:hover {
+    box-shadow: inset 0 1px 0 #ffffff33, 0 0 24px #22d3ee40, 0 16px 36px #02061780;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .planet-card.hologram {
+    transition: transform 350ms ease, box-shadow 350ms ease;
+  }
+
+  .planet-card.hologram::after {
+    transition: transform 900ms ease;
+  }
+
+  .planet-card.hologram:focus-within {
+    transform: perspective(900px) translateY(-5px) rotateX(3deg) rotateY(-3deg);
+  }
+
+  .planet-card.hologram:focus-within::after {
+    transform: translateX(120%);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .planet-card.hologram:hover {
+      transform: perspective(900px) translateY(-5px) rotateX(3deg) rotateY(-3deg);
+    }
+
+    .planet-card.hologram:hover::after {
+      transform: translateX(120%);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .planet-card.hologram {
+    border-color: CanvasText;
+  }
+
+  .planet-card.hologram::before,
+  .planet-card.hologram::after {
+    display: none;
+  }
+
+  .planet-card.hologram:focus-visible {
+    outline-color: Highlight;
+  }
+}

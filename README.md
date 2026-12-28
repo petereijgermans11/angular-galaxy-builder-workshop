@@ -14,6 +14,12 @@ Each mission begins with a problem and a small visual metaphor. Repair it throug
 Each step has its own slide deck (`slides/`) showing *how* to implement it and *why*.
 
 Optional rewards: after main step 11, [light up the radar](exercises/extra/radar-reward.md);
+after main step 12, [power up the station](exercises/extra/energy-reward.md) with an animated
+reactor gauge (about 10 minutes);
+after main step 14, [activate holographic displays](exercises/extra/hologram-reward.md)
+with neon cards and a light sweep (about 5 minutes);
+after main step 21, [launch the deep-space radar](exercises/extra/probe-reward.md)
+with a scan beam that stops when discovery completes (about 5 minutes);
 after advanced step 4, [make your planets orbit](exercises-advanced/orbit-reward.md)
 and click through to their pages. The orbit bonus takes about 15 minutes and is not
 part of the numbered solution snapshots.

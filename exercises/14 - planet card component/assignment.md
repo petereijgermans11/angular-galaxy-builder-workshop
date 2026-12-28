@@ -170,6 +170,8 @@ The parent still owns the list; the card receives one planet.
 
 </details>
 
+**Mission reward:** [Activate holographic displays](../extra/hologram-reward.md) (optional, about 5 minutes).
+
 ## Stuck?
 
 ```bash

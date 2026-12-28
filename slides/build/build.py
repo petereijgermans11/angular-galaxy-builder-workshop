@@ -113,6 +113,15 @@ def md_for(step):
     if not CFG["flag"] and n == 11:
         out += ["", "**Mission reward:** [Light up the radar](../extra/radar-reward.md) "
                 "(optional, about 5 minutes)."]
+    if not CFG["flag"] and n == 12:
+        out += ["", "**Mission reward:** [Power up the station](../extra/energy-reward.md) "
+                "(optional, about 10 minutes)."]
+    if not CFG["flag"] and n == 14:
+        out += ["", "**Mission reward:** [Activate holographic displays](../extra/hologram-reward.md) "
+                "(optional, about 5 minutes)."]
+    if not CFG["flag"] and n == 21:
+        out += ["", "**Mission reward:** [Launch the deep-space radar](../extra/probe-reward.md) "
+                "(optional, about 5 minutes)."]
     out += ["", "## Stuck?", "",
             f"```bash\n./scripts/use-solution.sh {CFG['flag']}{n:02d}\n```", "",
             f"Reference solution: `{CFG['solutions']}/{folder}/`. Slides: `{CFG['slides']}/{folder}.pptx`.", ""]
@@ -316,6 +325,56 @@ def orbit_reward_slide(prs):
     text(s, "Follow exercises-advanced/orbit-reward.md", 0.65, 6.5, 11.8, 0.5, 16, MUTED)
 
 
+def energy_reward_slide(prs):
+    s = base(prs, "Main step 12 · optional reward · 10 min", "Power up the station",
+             "Follow exercises/extra/energy-reward.md. The initial average is 78.75%; "
+             "removing Earth lowers it to 215/3. An empty galaxy yields zero. "
+             "Signals update the value; CSS animates the width. This bonus is not in snapshots.")
+    text(s, "CAPTAIN, LIGHT UP THE REACTOR", 0.65, 1.9, 11.8, 0.45, 16, CYAN, bold=True)
+    text(s, "Turn your computed statistics into a glowing energy gauge.",
+         0.65, 2.5, 11.8, 0.9, 25, WHITE)
+    for i, node in enumerate(["Planet signal", "Computed average", "Animated gauge"]):
+        diagram_box(s, node, 0.7 + i * 4.1, 3.9, 3.35, 0.9)
+        if i < 2:
+            text(s, "→", 4.15 + i * 4.1, 4.05, 0.55, 0.5, 22, CYAN, bold=True)
+    text(s, "Predict: remove Earth. Does the gauge grow or shrink?",
+         0.65, 5.35, 11.8, 0.9, 23, GREEN)
+    text(s, "Follow exercises/extra/energy-reward.md", 0.65, 6.5, 11.8, 0.5, 16, MUTED)
+
+
+def hologram_reward_slide(prs):
+    s = base(prs, "Main step 14 · optional reward · 5 min", "Activate holographic displays",
+             "Follow exercises/extra/hologram-reward.md. CSS adds gradients, scan lines, "
+             "a neon border and a light sweep. Keyboard focus activates the effect too. "
+             "Reduced-motion mode keeps the static design. Planet data does not change.")
+    text(s, "CAPTAIN, YOUR SCANNER IS NOW A HOLOGRAM", 0.65, 1.9, 11.8, 0.45, 16, CYAN, bold=True)
+    text(s, "Neon borders, glowing planets and a light sweep across tilted cards.",
+         0.65, 2.5, 11.8, 0.9, 25, WHITE)
+    for i, node in enumerate(["PlanetCard", "CSS layers", "Hologram"]):
+        diagram_box(s, node, 0.7 + i * 4.1, 3.9, 3.35, 0.9)
+        if i < 2:
+            text(s, "→", 4.15 + i * 4.1, 4.05, 0.55, 0.5, 22, CYAN, bold=True)
+    text(s, "Predict: does hovering change the planet data?",
+         0.65, 5.35, 11.8, 0.9, 23, GREEN)
+    text(s, "Follow exercises/extra/hologram-reward.md", 0.65, 6.5, 11.8, 0.5, 16, MUTED)
+
+
+def probe_reward_slide(prs):
+    s = base(prs, "Main step 21 · optional reward · 5 min", "Launch the deep-space radar",
+             "Follow exercises/extra/probe-reward.md. RxJS finalize updates scanning; "
+             "Angular removes the active class and CSS stops rotating. The contact is decorative.")
+    text(s, "CAPTAIN, TRACK THE SPACE PROBE", 0.65, 1.9, 11.8, 0.45, 16, CYAN, bold=True)
+    text(s, "Neon rings, a rotating scan beam and a glowing contact after discovery.",
+         0.65, 2.5, 11.8, 0.9, 25, WHITE)
+    for i, node in enumerate(["RxJS scan", "scanning() signal", "CSS radar"]):
+        diagram_box(s, node, 0.7 + i * 4.1, 3.9, 3.35, 0.9)
+        if i < 2:
+            text(s, "→", 4.15 + i * 4.1, 4.05, 0.55, 0.5, 22, CYAN, bold=True)
+    text(s, "Predict: what stops the scan beam when a planet arrives?",
+         0.65, 5.35, 11.8, 0.9, 23, GREEN)
+    text(s, "Follow exercises/extra/probe-reward.md", 0.65, 6.5, 11.8, 0.5, 16, MUTED)
+
+
 def add_step(prs, step):
     n = step["n"]
     briefing_slide(prs, step)
@@ -359,6 +418,12 @@ def add_step(prs, step):
     bullets(s, step["mistakes"], 0.6, 1.9, 12, 22)
     text(s, f"Stuck?  ./scripts/use-solution.sh {CFG['flag']}{n:02d}", 0.6, 5.8, 12, 0.6, 24, CYAN, font="Courier New")
     prediction_slide(prs, step)
+    if not CFG["flag"] and n == 12:
+        energy_reward_slide(prs)
+    if not CFG["flag"] and n == 14:
+        hologram_reward_slide(prs)
+    if not CFG["flag"] and n == 21:
+        probe_reward_slide(prs)
     if CFG["flag"] and n == 4:
         orbit_reward_slide(prs)
 

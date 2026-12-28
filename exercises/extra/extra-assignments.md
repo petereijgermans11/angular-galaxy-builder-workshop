@@ -6,6 +6,12 @@ For participants who are done early, or as homework. None of this is part of the
 ## Mission reward
 
 After step 11, [light up the radar](radar-reward.md) with a brief arrival animation.
+After main step 12, [power up the station](energy-reward.md): turn computed statistics
+into a glowing reactor gauge that animates when planets change (about 10 minutes).
+After main step 14, [activate holographic displays](hologram-reward.md): neon cards
+with scan lines, depth and a light sweep on mouse hover or keyboard focus (about 5 minutes).
+After main step 21, [launch the deep-space radar](probe-reward.md): a rotating beam
+and glowing contact driven by the existing scanning signal (about 5 minutes).
 After advanced step 4, [bring your galaxy to life](../../exercises-advanced/orbit-reward.md)
 with an orbiting planet display and clickable destinations.
 

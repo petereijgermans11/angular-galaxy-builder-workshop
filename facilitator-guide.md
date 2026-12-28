@@ -31,9 +31,18 @@ Steps 16–24 are the second half day / self-study. Timings per step are in `sli
 ## Live-code moments
  - Step 11: the bug, then the fix.
  - After step 11: optional five-minute [radar glow](exercises/extra/radar-reward.md); reduced-motion users see a static card.
+ - After step 12: optional ten-minute [reactor gauge](exercises/extra/energy-reward.md).
+   Predict before removing Earth: 78.75% becomes 215/3%. Remove all planets: 0%, not NaN.
+   Explain that computed updates the value and CSS animates the width.
+ - After step 14: optional five-minute [holographic displays](exercises/extra/hologram-reward.md).
+   Demonstrate mouse hover, keyboard focus and reduced-motion mode. The effect is CSS only;
+   step 15's real buttons remain usable.
  - Step 18: build Signal Forms next to the Reactive version of step 17 (`git diff step-17 step-18`).
  - Step 19: explain why the service survives navigation (step 20).
  - Step 21: `timer` → `map` → `finalize`; explain "state = signal, events over time = RxJS".
+ - After step 21: optional five-minute [deep-space radar](exercises/extra/probe-reward.md).
+   Predict what stops the beam: finalize changes the signal, Angular changes the class,
+   CSS stops animating. Keep status text and respect reduced motion.
  - Step 22–24 are short: custom validator, `:id` in the URL, and optional `httpResource` (step 24 can be skipped).
 
 ## Advanced track
