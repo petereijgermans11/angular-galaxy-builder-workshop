@@ -16,12 +16,36 @@ At main step 11 or later, append this CSS to `src/styles.scss`:
 ```scss
 @media (prefers-reduced-motion: no-preference) {
   .planet-card {
-    animation: radar-arrival 700ms ease-out;
+    animation: radar-arrival 900ms ease-out;
   }
 
   @keyframes radar-arrival {
-    from { opacity: 0; transform: scale(0.85); box-shadow: 0 0 24px #22d3ee; }
-    to { opacity: 1; transform: scale(1); box-shadow: none; }
+    0% {
+      opacity: 0;
+      transform: scale(0.85);
+      border-color: #67e8f9;
+      box-shadow:
+              0 0 12px #67e8f9,
+              0 0 28px #22d3ee,
+              0 0 56px rgba(34, 211, 238, 0.95),
+              0 0 90px rgba(139, 92, 246, 0.75);
+    }
+    55% {
+      opacity: 1;
+      transform: scale(1.03);
+      border-color: #a5f3fc;
+      box-shadow:
+              0 0 14px #67e8f9,
+              0 0 34px #22d3ee,
+              0 0 64px rgba(34, 211, 238, 0.9),
+              0 0 96px rgba(139, 92, 246, 0.7);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+      border-color: var(--surface-2);
+      box-shadow: none;
+    }
   }
 }
 ```
