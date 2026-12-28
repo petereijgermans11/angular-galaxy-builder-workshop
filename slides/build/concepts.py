@@ -57,7 +57,7 @@ MAIN = {
          "The child reads its input; the parent owns the list."),
     15: ("An output() emits a custom event from a child to its parent.",
          "The card reports user actions without owning the parent list.",
-         "Data down, events up", ["Parent: [planet]", "PlanetCard", "Parent: (removed)"],
+         "Events flow up", ["App: (removed)", "output() emits $event", "PlanetCard: remove"],
          "The parent receives the emitted value as $event."),
     16: ("A container owns page state; presentational children display its data.",
          "Separate responsibilities keep the root component and cards manageable.",

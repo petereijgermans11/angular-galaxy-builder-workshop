@@ -1,12 +1,13 @@
 """Generates exercises/NN - name/assignment.md and slides/NN - name.pptx (+ combined deck)."""
 import re
 import argparse
-import textwrap
+from difflib import SequenceMatcher
 from copy import deepcopy
 from pathlib import Path
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.util import Inches, Pt
 
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BG, PURPLE, CYAN = RGBColor(0x08, 0x0D, 0x1E), RGBColor(0x8B, 0x5C, 0xF6), RGBColor(0x22, 0xD3, 0xEE)
 WHITE, MUTED, GREEN, PANEL = RGBColor(0xF1, 0xF5, 0xF9), RGBColor(0x94, 0xA3, 0xB8), RGBColor(0x4A, 0xDE, 0x80), RGBColor(0x14, 0x1B, 0x38)
 MAX_CODE_LINES = 20
+MAX_CODE_COLUMNS = 90
 CFG = {}
 
 
@@ -42,26 +44,17 @@ def read(n, rel):
     return p.read_text().splitlines() if p and p.exists() else None
 
 
-def code_window(n, rel, limit=MAX_CODE_LINES):
-    """Return list of (line, is_new) limited to the changed region."""
-    now = read(n, rel) or []
-    before = set(read(n - 1, rel) or [])
-    flags = [(l, l.strip() != "" and l not in before) for l in now]
-    if not before:
-        flags = [(l, True) for l, _ in flags]
-    if len(flags) <= limit:
-        return flags
-    keep = set()
-    for i, (_, new) in enumerate(flags):
-        if new:
-            keep.update({i - 1, i, i + 1})
-    out, last = [], -1
-    for i in sorted(k for k in keep if 0 <= k < len(flags)):
-        if last >= 0 and i != last + 1:
-            out.append(("  // ...", False))
-        out.append(flags[i])
-        last = i
-    return out[:limit * 3]
+def code_window(n, rel):
+    """Return the complete file with lines changed from the previous step marked."""
+    now = read(n, rel)
+    if now is None:
+        raise FileNotFoundError(f"{CFG['solutions']}/{n:02d}: {rel}")
+    previous = read(n - 1, rel) or []
+    changed = set()
+    for tag, _, _, start, end in SequenceMatcher(a=previous, b=now, autojunk=False).get_opcodes():
+        if tag in ("insert", "replace"):
+            changed.update(range(start, end))
+    return [(line, i in changed and bool(line.strip())) for i, line in enumerate(now)]
 
 
 # ---------------- markdown ----------------
@@ -88,7 +81,7 @@ def md_for(step):
     out += ["", "Code (added or changed lines are what matters):", ""]
     for rel in step["files"]:
         lang = "ts" if rel.endswith(".ts") else "html"
-        win = code_window(n, rel, 90)
+        win = code_window(n, rel)
         out += [f"`{rel}`", "", f"```{lang}"] + [l for l, _ in win] + ["```", ""]
     if step.get("verify"):
         out += ["## Test the repair", ""]
@@ -190,6 +183,26 @@ def diagram_box(s, label, x, y, w, h):
     r.font.size, r.font.bold, r.font.color.rgb = Pt(15), True, WHITE
 
 
+def vertical_mission_flow(s, nodes, upstream=False, x=0.65, y=4.8, width=4.1,
+                          height=0.52, gap=0.2):
+    arrow_type = MSO_SHAPE.UP_ARROW if upstream else MSO_SHAPE.DOWN_ARROW
+
+    for i, node in enumerate(nodes):
+        node_y = y + i * (height + gap)
+        diagram_box(s, node, x, node_y, width, height)
+        if i < len(nodes) - 1:
+            arrow = s.shapes.add_shape(
+                arrow_type,
+                Inches(x + (width - 0.35) / 2),
+                Inches(node_y + height),
+                Inches(0.35),
+                Inches(gap),
+            )
+            arrow.fill.solid()
+            arrow.fill.fore_color.rgb = CYAN
+            arrow.line.fill.background()
+
+
 def copy_editable_slide(prs, original):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     s.background.fill.solid()
@@ -218,7 +231,10 @@ def concept_slide(prs, step):
     text(s, why, 0.65, 4.4, 4.65, 1.5, 21, WHITE)
     text(s, diagram_title.upper(), 5.65, 1.85, 7, 0.4, 15, CYAN, bold=True)
 
-    if not CFG["flag"] and n == 16:
+    if not CFG["flag"] and n in (14, 15):
+        vertical_mission_flow(s, nodes, upstream=n == 15, x=6.9, y=2.4,
+                              width=4.3, height=0.7, gap=0.32)
+    elif not CFG["flag"] and n == 16:
         diagram_box(s, nodes[0], 8.0, 2.35, 2.0, 0.65)
         diagram_box(s, nodes[1], 8.0, 3.5, 2.0, 0.65)
         diagram_box(s, nodes[2], 6.25, 4.8, 2.3, 0.7)
@@ -236,42 +252,32 @@ def concept_slide(prs, step):
 
 
 def code_slide(prs, step, rel, notes):
-    if CFG["flag"]:
-        now = read(step["n"], rel)
-        if now is None:
-            raise FileNotFoundError(f"{CFG['solutions']}/{step['n']:02d}: {rel}")
-        before = set(read(step["n"] - 1, rel) or [])
-        lines = [(wrapped, line not in before) for line in now
-                 for wrapped in (textwrap.wrap(line, width=100, replace_whitespace=False,
-                                               drop_whitespace=False) or [" "])]
-        for start in range(0, len(lines), MAX_CODE_LINES):
-            s = base(prs, f"Step {step['n']} · code · page {start // MAX_CODE_LINES + 1}",
-                     rel.rsplit("/", 1)[-1], notes + "\nFile: " + rel)
-            tb = s.shapes.add_textbox(Inches(0.8), Inches(1.8), Inches(11.7), Inches(5.1))
-            tf = tb.text_frame
-            tf.word_wrap = False
-            for i, (line, new) in enumerate(lines[start:start + MAX_CODE_LINES]):
-                p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-                p.space_before = p.space_after = Pt(0)
-                p.line_spacing = 1.0
-                r = p.add_run()
-                r.text = line
-                r.font.name, r.font.size = "Courier New", Pt(14)
-                r.font.color.rgb = GREEN if new else MUTED
-            text(s, "green = new in this step", 9.6, 7.05, 3.2, 0.3, 11, MUTED)
-        return
-    win = code_window(step["n"], rel)
-    s = base(prs, f"Step {step['n']} · code", rel, notes)
-    panel = s.shapes.add_shape(1, Inches(0.6), Inches(1.7), Inches(12.1), Inches(5.3))
-    panel.fill.solid(); panel.fill.fore_color.rgb = PANEL; panel.line.fill.background()
-    tb = s.shapes.add_textbox(Inches(0.8), Inches(1.8), Inches(11.7), Inches(5.1))
-    tf = tb.text_frame; tf.word_wrap = False
-    for i, (line, new) in enumerate(win[:MAX_CODE_LINES + 4]):
-        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        r = p.add_run(); r.text = line[:105] or " "
-        r.font.name, r.font.size = "Courier New", Pt(13)
-        r.font.color.rgb = GREEN if new else MUTED
-    text(s, "green = new in this step", 9.6, 7.05, 3.2, 0.3, 11, MUTED)
+    lines = []
+    for line, new in code_window(step["n"], rel):
+        chunks = [line[i:i + MAX_CODE_COLUMNS] for i in range(0, len(line), MAX_CODE_COLUMNS)]
+        lines.extend((chunk, new) for chunk in (chunks or [""]))
+
+    pages = max(1, (len(lines) + MAX_CODE_LINES - 1) // MAX_CODE_LINES)
+    for page in range(pages):
+        s = base(prs, f"Step {step['n']} · code · page {page + 1}/{pages}",
+                 rel.rsplit("/", 1)[-1], notes + "\nFile: " + rel)
+        text(s, rel, 0.8, 1.55, 11.7, 0.25, 12, MUTED, font="Courier New")
+        panel = s.shapes.add_shape(1, Inches(0.6), Inches(1.85), Inches(12.1), Inches(5.05))
+        panel.fill.solid(); panel.fill.fore_color.rgb = PANEL; panel.line.fill.background()
+        tb = s.shapes.add_textbox(Inches(0.8), Inches(1.95), Inches(11.7), Inches(4.85))
+        tf = tb.text_frame
+        tf.word_wrap = False
+        tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+        for i, (line, new) in enumerate(lines[page * MAX_CODE_LINES:(page + 1) * MAX_CODE_LINES]):
+            p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+            p.space_before = p.space_after = Pt(0)
+            p.line_spacing = 1.0
+            r = p.add_run()
+            r.text = line
+            r.font.name, r.font.size = "Courier New", Pt(13)
+            r.font.color.rgb = GREEN if new else MUTED
+        text(s, "green = new · long lines wrap · full code in assignment",
+             0.8, 7.0, 11.7, 0.35, 11, MUTED)
 
 
 def deep_dive_slide(prs, step):
@@ -292,6 +298,16 @@ def briefing_slide(prs, step):
     text(s, problem, 0.65, 2.4, 11.8, 1.15, 27, WHITE)
     text(s, "MISSION MAP", 0.65, 4.0, 5, 0.4, 15, CYAN, bold=True)
     nodes = metaphor.split(" → ")
+    if not CFG["flag"] and step["n"] == 14:
+        nodes = ["App owns the planet", "[planet] binding", "PlanetCard: planet()"]
+        text(s, "DOWNSTREAM · DATA FLOW", 0.65, 4.35, 5, 0.4, 13, CYAN, bold=True)
+        vertical_mission_flow(s, nodes)
+        return s
+    if not CFG["flag"] and step["n"] == 15:
+        nodes = ["App handles select/remove", "output() emits $event", "PlanetCard action"]
+        text(s, "UPSTREAM · EVENT FLOW", 0.65, 4.35, 5, 0.4, 13, CYAN, bold=True)
+        vertical_mission_flow(s, nodes, upstream=True)
+        return s
     for i, node in enumerate(nodes):
         x = 0.7 + i * 4.1
         diagram_box(s, node, x, 4.55, 3.35, 0.9)
@@ -382,7 +398,14 @@ def add_step(prs, step):
         template = "starting-project.pptx" if n == 1 else "container-components.pptx"
         original = Presentation(ROOT / "slides/build" / template)
         for i, slide in enumerate(original.slides):
-            copy_editable_slide(prs, slide)
+            texts = [shape.text for shape in slide.shapes if shape.has_text_frame]
+            if f"STEP {n} · CODE" in texts:
+                rel = next((name for name in step["files"] if name in texts), None)
+                if rel is None:
+                    raise ValueError(f"Unknown code slide in {template}: {texts}")
+                code_slide(prs, step, rel, f"Type this live. {step['why']}")
+            else:
+                copy_editable_slide(prs, slide)
             if i == 2:
                 deep_dive_slide(prs, step)
         prediction_slide(prs, step)

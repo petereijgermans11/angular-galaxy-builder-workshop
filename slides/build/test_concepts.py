@@ -1,6 +1,7 @@
 import unittest
 
 from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE
 
 import build
 import concepts
@@ -9,6 +10,82 @@ import missions
 
 
 class ConceptSlidesTest(unittest.TestCase):
+    def test_step_8_explains_runtime_validation(self):
+        build.CFG.update(solutions="solutions", slides="slides", flag="")
+        step = build.main_track.STEPS[7]
+        markdown, _ = build.md_for(step)
+        prs = build.new_prs()
+        build.add_step(prs, step)
+        deep_dive = next(slide for slide in prs.slides if any(
+            shape.has_text_frame and shape.text == deep_dives.MAIN[8]["title"]
+            for shape in slide.shapes))
+        slide_text = "\n".join(shape.text for shape in deep_dive.shapes if shape.has_text_frame)
+        for expected in ("JSON.parse()", "Zod", "Ajv", "runtime", "Angular"):
+            self.assertIn(expected, markdown)
+            self.assertIn(expected, slide_text)
+
+    def test_code_examples_fit_and_include_every_line_in_both_tracks(self):
+        for track, solutions, flag in (
+            (build.main_track, "solutions", ""),
+            (build.adv_track, "solutions-advanced", "--advanced "),
+        ):
+            build.CFG.update(solutions=solutions, slides="slides", flag=flag)
+            for step in track.STEPS:
+                prs = build.new_prs()
+                build.add_step(prs, step)
+                markdown, _ = build.md_for(step)
+                for rel in step["files"]:
+                    with self.subTest(track=solutions, step=step["n"], file=rel):
+                        source = build.read(step["n"], rel)
+                        self.assertIsNotNone(source)
+                        lang = "ts" if rel.endswith(".ts") else "html"
+                        self.assertIn(f"`{rel}`\n\n```{lang}\n" +
+                                      "\n".join(source) + "\n```", markdown)
+                        slides = [s for s in prs.slides
+                                  if any(sh.has_text_frame and sh.text == rel for sh in s.shapes)
+                                  and any(sh.has_text_frame and " · CODE · PAGE " in sh.text
+                                          for sh in s.shapes)]
+                        self.assertTrue(slides)
+                        actual = []
+                        for slide in slides:
+                            body = next(sh for sh in slide.shapes
+                                        if sh.has_text_frame and sh.left == build.Inches(0.8)
+                                        and sh.top == build.Inches(1.95))
+                            lines = [p.text for p in body.text_frame.paragraphs]
+                            self.assertLessEqual(len(lines), build.MAX_CODE_LINES)
+                            self.assertTrue(all(len(line) <= build.MAX_CODE_COLUMNS for line in lines))
+                            self.assertLessEqual(body.left + body.width, prs.slide_width)
+                            self.assertLessEqual(body.top + body.height, prs.slide_height)
+                            actual.extend(lines)
+                        expected = [chunk for line in source
+                                    for chunk in ([line[i:i + build.MAX_CODE_COLUMNS]
+                                                   for i in range(0, len(line), build.MAX_CODE_COLUMNS)]
+                                                  or [""])]
+                        self.assertEqual(actual, expected)
+
+    def test_component_concept_flows_share_layout_and_show_direction(self):
+        build.CFG.update(solutions="solutions", flag="")
+        layouts = []
+        for number, arrow_type in ((14, MSO_SHAPE.DOWN_ARROW), (15, MSO_SHAPE.UP_ARROW)):
+            with self.subTest(step=number):
+                prs = build.new_prs()
+                build.concept_slide(prs, build.main_track.STEPS[number - 1])
+                slide = prs.slides[0]
+                nodes = [next(sh for sh in slide.shapes if sh.has_text_frame and sh.text == label)
+                         for label in concepts.MAIN[number][3]]
+                self.assertLess(nodes[0].top, nodes[1].top)
+                self.assertLess(nodes[1].top, nodes[2].top)
+                arrows = [sh for sh in slide.shapes
+                          if sh.shape_type == 1 and sh.auto_shape_type == arrow_type]
+                self.assertEqual(len(arrows), 2)
+                for i, arrow in enumerate(arrows):
+                    self.assertGreaterEqual(arrow.top + 2, nodes[i].top + nodes[i].height)
+                    self.assertLessEqual(arrow.top + arrow.height, nodes[i + 1].top + 2)
+                layouts.append([(sh.left, sh.top, sh.width, sh.height) for sh in nodes + arrows])
+        self.assertEqual(len(layouts), 2)
+        if len(layouts) == 2:
+            self.assertEqual(layouts[0], layouts[1])
+
     def test_main_step_21_has_probe_reward(self):
         build.CFG.update(solutions="solutions", slides="slides", flag="")
         step = build.main_track.STEPS[20]
@@ -118,11 +195,13 @@ class ConceptSlidesTest(unittest.TestCase):
         prs = build.new_prs()
         build.add_step(prs, build.main_track.STEPS[15])
         template = Presentation(build.ROOT / "slides/build/container-components.pptx")
-        actual_slides = list(prs.slides)
-        del actual_slides[-1]
-        del actual_slides[4]
-        del actual_slides[0]
-        for actual, expected in zip(actual_slides, template.slides, strict=True):
+        actual_slides = [slide for slide in list(prs.slides)[1:-1]
+                         if not any(sh.has_text_frame and (" · CODE · PAGE " in sh.text or
+                                    sh.text == deep_dives.MAIN[16]["title"]) for sh in slide.shapes)]
+        template_slides = [slide for slide in template.slides
+                           if not any(sh.has_text_frame and sh.text == "STEP 16 · CODE"
+                                      for sh in slide.shapes)]
+        for actual, expected in zip(actual_slides, template_slides, strict=True):
             for shape, original in zip(actual.shapes, expected.shapes, strict=True):
                 self.assertEqual(shape.element.xml, original.element.xml)
 
@@ -131,7 +210,13 @@ class ConceptSlidesTest(unittest.TestCase):
         prs = build.new_prs()
         build.add_step(prs, build.main_track.STEPS[0])
         template = Presentation(build.ROOT / "slides/build/starting-project.pptx")
-        for actual, expected in zip(list(prs.slides)[1:-1], template.slides, strict=True):
+        actual_slides = [slide for slide in list(prs.slides)[1:-1]
+                         if not any(sh.has_text_frame and " · CODE · PAGE " in sh.text
+                                    for sh in slide.shapes)]
+        template_slides = [slide for slide in template.slides
+                           if not any(sh.has_text_frame and sh.text == "STEP 1 · CODE"
+                                      for sh in slide.shapes)]
+        for actual, expected in zip(actual_slides, template_slides, strict=True):
             for shape, original in zip(actual.shapes, expected.shapes, strict=True):
                 self.assertEqual(shape.element.xml, original.element.xml)
 

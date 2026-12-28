@@ -26,17 +26,23 @@ MAIN = {
             "`Planet` describes the expected properties and types of a planet. "
             "`Planet[]` lets TypeScript check the array and provides editor completion. "
             "`PlanetType` narrows the allowed type values; an optional property can be absent.",
-            "Interfaces exist at compile time, not at runtime. A response read from JSON "
-            "or browser storage is not automatically validated just because TypeScript "
-            "calls it a `Planet`. Validate untrusted data separately when correctness matters.",
+            "A TypeScript interface provides compile-time type checking and is erased at "
+            "runtime. `JSON.parse()` parses JSON syntax; it does not validate the resulting "
+            "value against the `Planet` shape.",
+            "In a real Angular application, an API response is not guaranteed to match "
+            "`Planet` just because the response has that TypeScript type. When its structure "
+            "must be guaranteed, validate external data at runtime, for example with a "
+            "Zod or Ajv schema, and handle invalid responses explicitly. These libraries "
+            "are examples, not required dependencies for this step.",
         ],
         "slide": [
-            "`Planet` describes the expected object shape.",
-            "`Planet[]` checks list elements; types improve editor feedback.",
-            "An interface is erased from JavaScript.",
-            "External JSON needs separate runtime validation.",
+            "TypeScript interface: compile-time checks, not runtime validation.",
+            "`JSON.parse()`: parses JSON, but does not validate its shape.",
+            "Zod / Ajv: validate external data against a schema at runtime.",
+            "Angular API: validate responses when their structure must be guaranteed.",
         ],
-        "checks": ["Explain why a TypeScript interface alone cannot validate a server response."],
+        "checks": ["Explain why neither a TypeScript interface nor `JSON.parse()` "
+                   "validates the shape of an API response."],
     },
     10: {
         "title": "Why use an @if alias?",
@@ -331,7 +337,8 @@ MAIN = {
 
 REFERENCES = {
     7: [("Control flow", "https://angular.dev/guide/templates/control-flow")],
-    8: [("TypeScript object types", "https://www.typescriptlang.org/docs/handbook/2/objects.html")],
+    8: [("TypeScript object types", "https://www.typescriptlang.org/docs/handbook/2/objects.html"),
+        ("Zod", "https://zod.dev/"), ("Ajv", "https://ajv.js.org/")],
     10: [("Control flow", "https://angular.dev/guide/templates/control-flow")],
     11: [("Signals", "https://angular.dev/guide/signals"),
          ("Component lifecycle", "https://angular.dev/guide/components/lifecycle")],
