@@ -12,9 +12,39 @@ A delayed discovery can fail to appear in the zoneless view.
 
 **Goal:** Fix a real bug: a change that does not show up.
 
+## First: reproduce the bug (before signals)
+
+Start with your step 10 code: keep `planets` as a plain array and do not add signals yet. This experiment assumes the workshop's default zoneless Angular configuration.
+
+Add this method inside the `App` class in `src/app/app.ts`:
+
+```ts
+protected discoverLater(): void {
+  setTimeout(() => {
+    const id = Math.max(0, ...this.planets.map(planet => planet.id)) + 1;
+    this.planets.push({
+      id, name: 'Kepler', type: 'Terrestrial',
+      climate: 'Temperate', resources: 80, hasLife: false,
+    });
+    console.log('Planet added; count:', this.planets.length);
+  }, 1500);
+}
+```
+
+Add this button in `src/app/app.html`, below the planet count:
+
+```html
+<button (click)="discoverLater()">Discover a planet (takes 1.5s)</button>
+```
+
+1. Open the browser's developer console and click **Discover a planet**.
+2. Wait 1.5 seconds without clicking anywhere in the app. The console shows that the array count increased, but the displayed count and cards stay unchanged.
+3. Click **View** on an existing card. Angular handles that event and the missing planet appears: the data changed earlier, but the view was not notified.
+4. Reload the page to reset the experiment. Now continue with the signal fix below.
+
 ## Why
 
-Angular is zoneless: it re-renders when it is *told* something changed. Event handlers tell it implicitly, `setTimeout` does not. A signal is a value Angular can watch.
+In this zoneless app, a template event notifies Angular, but a plain array mutation inside a timer does not. Updating a signal read by the template notifies Angular.
 
 ## Signals and lifecycle hooks
 
@@ -26,12 +56,62 @@ Further reading: [Signals](https://angular.dev/guide/signals) · [Component life
 
 ## Level 1 - Follow along
 
-1. Add `discoverLater()` with `setTimeout` that pushes a planet into the plain array - click: nothing appears!
-2. Turn `planets` and `selectedPlanet` into signals: `signal<Planet[]>([...])`.
-3. Read with `planets()`, write with `.set()` / `.update()`. Update the template.
-4. Click again: the planet appears after 1.5 s.
+1. First run the plain-array experiment and observe the stale screen.
+2. Replace the plain array with `signal<Planet[]>([...])` and make `selectedPlanet` a signal.
+3. Use `planets()` and `selectedPlanet()` in the template; use `.set()` / `.update()` in methods.
+4. For the complete solution, add `NewPlanet` to the model and create `planet-generator.ts` as shown.
+5. Repeat the experiment: the new planet appears after 1.5 s without another click.
 
 Code (added or changed lines are what matters):
+
+`core/models/planet.model.ts`
+
+```ts
+export type PlanetType = 'Terrestrial' | 'Gas Giant' | 'Ice' | 'Desert';
+
+export interface Planet {
+  id: number;
+  name: string;
+  type: PlanetType;
+  climate: string;
+  resources: number;
+  hasLife: boolean;
+}
+
+export const PLANET_TYPES: PlanetType[] = ['Terrestrial', 'Gas Giant', 'Ice', 'Desert'];
+
+export const PLANET_EMOJI: Record<PlanetType, string> = {
+  Terrestrial: '🌍',
+  'Gas Giant': '🪐',
+  Ice: '🧊',
+  Desert: '🏜️',
+};
+
+export type NewPlanet = Omit<Planet, 'id'>;
+```
+
+`core/planet-generator.ts`
+
+```ts
+import { NewPlanet, PLANET_TYPES } from './models/planet.model';
+
+const NAMES = ['Kepler-22b', 'Pandora', 'Nexus', 'Zorion', 'Atlantis', 'Vulcan', 'Solaris', 'Hoth'];
+const CLIMATES = ['Stormy', 'Frozen', 'Scorching', 'Temperate', 'Toxic', 'Windy'];
+
+function randomItem<T>(items: readonly T[]): T {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+export function randomPlanet(): NewPlanet {
+  return {
+    name: randomItem(NAMES),
+    type: randomItem(PLANET_TYPES),
+    climate: randomItem(CLIMATES),
+    resources: Math.floor(Math.random() * 100) + 1,
+    hasLife: Math.random() < 0.2,
+  };
+}
+```
 
 `app.ts`
 

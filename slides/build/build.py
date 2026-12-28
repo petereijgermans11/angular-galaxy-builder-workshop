@@ -57,6 +57,26 @@ def code_window(n, rel):
     return [(line, i in changed and bool(line.strip())) for i, line in enumerate(now)]
 
 
+def experiment_markdown(step):
+    experiment = step["experiment"]
+    return [
+        "## First: reproduce the bug (before signals)", "",
+        "Start with your step 10 code: keep `planets` as a plain array and "
+        "do not add signals yet. This experiment assumes the workshop's default "
+        "zoneless Angular configuration.", "",
+        "Add this method inside the `App` class in `src/app/app.ts`:", "",
+        "```ts", experiment["method"], "```", "",
+        "Add this button in `src/app/app.html`, below the planet count:", "",
+        "```html", experiment["button"], "```", "",
+        "1. Open the browser's developer console and click **Discover a planet**.",
+        "2. Wait 1.5 seconds without clicking anywhere in the app. "
+        "The console shows that the array count increased, but the displayed count and cards stay unchanged.",
+        "3. Click **View** on an existing card. Angular handles that event and the missing planet appears: "
+        "the data changed earlier, but the view was not notified.",
+        "4. Reload the page to reset the experiment. Now continue with the signal fix below.", "",
+    ]
+
+
 # ---------------- markdown ----------------
 def md_for(step):
     n = step["n"]
@@ -67,7 +87,10 @@ def md_for(step):
            f"## Captain's briefing", "", problem, "",
            f"**Mission metaphor:** {metaphor}", "",
            f"**Concept:** {step['concept']} · **Time:** {step['minutes']} min", "",
-           f"**Goal:** {step['goal']}", "", "## Why", "", step["why"], ""]
+           f"**Goal:** {step['goal']}", ""]
+    if "experiment" in step:
+        out += experiment_markdown(step)
+    out += ["## Why", "", step["why"], ""]
     detail = deep_dives.MAIN.get(n) if not CFG["flag"] else None
     if detail:
         out += [f"## {detail['title']}", ""]
@@ -391,6 +414,27 @@ def probe_reward_slide(prs):
     text(s, "Follow exercises/extra/probe-reward.md", 0.65, 6.5, 11.8, 0.5, 16, MUTED)
 
 
+def experiment_slides(prs, step):
+    experiment = step["experiment"]
+    s = base(prs, "Step 11 · experiment · before signals", "First: create the bug",
+             "Start from step 10 in the default zoneless configuration. Keep the plain array.")
+    text(s, "Keep planets as a plain array. Add this method to App:", 0.65, 1.8, 12, 0.5, 19, WHITE)
+    code = text(s, experiment["method"], 0.8, 2.4, 11.8, 4.5, 18, GREEN, font="Courier New")
+    code.text_frame.word_wrap = False
+
+    s = base(prs, "Step 11 · experiment · before signals", "See the bug happen",
+             "The template event notifies Angular before the timer completes. "
+             "The later plain mutation does not itself notify zoneless Angular.")
+    text(s, "Add this button below the count in app.html:", 0.65, 1.8, 12, 0.5, 19, WHITE)
+    text(s, experiment["button"], 0.65, 2.3, 12, 0.55, 16, GREEN, font="Courier New")
+    bullets(s, [
+        "Open the browser console; click Discover and wait 1.5 seconds.",
+        "Console: count increased. Screen: no new card or count.",
+        "Click View on an existing card: the missing planet appears.",
+        "Reload. Next: use signals and repeat without another click.",
+    ], 0.65, 3.2, 12, 20)
+
+
 def add_step(prs, step):
     n = step["n"]
     briefing_slide(prs, step)
@@ -418,6 +462,8 @@ def add_step(prs, step):
     text(s, "Why do we do this?", 0.6, 3.9, 5, 0.4, 16, CYAN, bold=True)
     text(s, step["why"], 0.6, 4.3, 12, 2.4, 20, MUTED)
 
+    if "experiment" in step:
+        experiment_slides(prs, step)
     concept_slide(prs, step)
 
     s = base(prs, f"Step {n} · level 1", "Follow along", f"Walk through slowly. WHY: {step['why']}")

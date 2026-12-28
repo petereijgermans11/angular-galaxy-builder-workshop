@@ -109,12 +109,26 @@ STEPS = [
     dict(n=11, name="signals", title="Signals - why and how", minutes=25,
          concept="`signal()`, `.set()`, `.update()`",
          goal="Fix a real bug: a change that does not show up.",
-         why="Angular is zoneless: it re-renders when it is *told* something changed. Event handlers tell it implicitly, `setTimeout` does not. A signal is a value Angular can watch.",
-         follow=["Add `discoverLater()` with `setTimeout` that pushes a planet into the plain array - click: nothing appears!",
-                 "Turn `planets` and `selectedPlanet` into signals: `signal<Planet[]>([...])`.",
-                 "Read with `planets()`, write with `.set()` / `.update()`. Update the template.",
-                 "Click again: the planet appears after 1.5 s."],
-         files=["app.ts", "app.html"],
+         why="In this zoneless app, a template event notifies Angular, but a plain array mutation inside a timer does not. Updating a signal read by the template notifies Angular.",
+         experiment={
+             "method": """protected discoverLater(): void {
+  setTimeout(() => {
+    const id = Math.max(0, ...this.planets.map(planet => planet.id)) + 1;
+    this.planets.push({
+      id, name: 'Kepler', type: 'Terrestrial',
+      climate: 'Temperate', resources: 80, hasLife: false,
+    });
+    console.log('Planet added; count:', this.planets.length);
+  }, 1500);
+}""",
+             "button": '<button (click)="discoverLater()">Discover a planet (takes 1.5s)</button>',
+         },
+         follow=["First run the plain-array experiment and observe the stale screen.",
+                 "Replace the plain array with `signal<Planet[]>([...])` and make `selectedPlanet` a signal.",
+                 "Use `planets()` and `selectedPlanet()` in the template; use `.set()` / `.update()` in methods.",
+                 "For the complete solution, add `NewPlanet` to the model and create `planet-generator.ts` as shown.",
+                 "Repeat the experiment: the new planet appears after 1.5 s without another click."],
+         files=["core/models/planet.model.ts", "core/planet-generator.ts", "app.ts", "app.html"],
          try_="Turn another piece of state into a signal and read it with `()`.",
          challenge="Explain in one sentence why `planets.update(p => [...p, x])` works and `p.push(x)` does not.",
          mistakes=["Forgetting `()` in the template.", "Mutating with `push` inside `update`."]),

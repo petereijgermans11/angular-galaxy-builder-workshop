@@ -21,14 +21,14 @@ MAIN = {
         "checks": ["Explain why a stable planet id is better than an array position when removing items."],
     },
     8: {
-        "title": "What does a TypeScript model guarantee?",
+        "title": "TypeScript vs runtime validation",
         "paragraphs": [
             "`Planet` describes the expected properties and types of a planet. "
             "`Planet[]` lets TypeScript check the array and provides editor completion. "
             "`PlanetType` narrows the allowed type values; an optional property can be absent.",
-            "A TypeScript interface provides compile-time type checking and is erased at "
-            "runtime. `JSON.parse()` parses JSON syntax; it does not validate the resulting "
-            "value against the `Planet` shape.",
+            "**TypeScript interface = compile-time checking.** An interface is erased at "
+            "runtime. **`JSON.parse()` = parsing, not validation:** it parses JSON syntax "
+            "but does not validate the resulting value against the `Planet` shape.",
             "In a real Angular application, an API response is not guaranteed to match "
             "`Planet` just because the response has that TypeScript type. When its structure "
             "must be guaranteed, validate external data at runtime, for example with a "

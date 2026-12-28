@@ -10,6 +10,25 @@ import missions
 
 
 class ConceptSlidesTest(unittest.TestCase):
+    def test_signals_experiment_precedes_explanation_and_fix(self):
+        build.CFG.update(solutions="solutions", slides="slides", flag="")
+        step = build.main_track.STEPS[10]
+        markdown, _ = build.md_for(step)
+        self.assertLess(markdown.index("## First: reproduce the bug"), markdown.index("## Why"))
+        self.assertLess(markdown.index("console shows"), markdown.index("## Level 1"))
+        self.assertIn(step["experiment"]["method"], markdown)
+        self.assertIn(step["experiment"]["button"], markdown)
+        self.assertIn("core/planet-generator.ts", markdown)
+        prs = build.new_prs()
+        build.add_step(prs, step)
+        slides = [[sh.text for sh in slide.shapes if sh.has_text_frame] for slide in prs.slides]
+        index = lambda title: next(i for i, texts in enumerate(slides) if title in texts)
+        self.assertLess(index("First: create the bug"), index("See the bug happen"))
+        self.assertLess(index("See the bug happen"), index("Follow along"))
+        self.assertLess(index("See the bug happen"), index("STEP 11 · CONCEPT"))
+        self.assertIn(step["experiment"]["method"], slides[index("First: create the bug")])
+        self.assertIn(step["experiment"]["button"], slides[index("See the bug happen")])
+
     def test_step_8_explains_runtime_validation(self):
         build.CFG.update(solutions="solutions", slides="slides", flag="")
         step = build.main_track.STEPS[7]
@@ -146,16 +165,18 @@ class ConceptSlidesTest(unittest.TestCase):
                         for slide in prs.slides
                     ]
                     self.assertTrue(any(" · MISSION BRIEFING" in text for text in slides[0]))
-                    self.assertTrue(any(" · CONCEPT" in text for text in slides[2]))
-                    self.assertIn("Follow along", slides[3])
+                    concept_index = next(i for i, texts in enumerate(slides)
+                                         if any(" · CONCEPT" in text for text in texts))
+                    follow_index = next(i for i, texts in enumerate(slides) if "Follow along" in texts)
+                    self.assertLess(concept_index, follow_index)
                     self.assertEqual(
                         sum(any(" · CONCEPT" in text for text in slide) for slide in slides),
                         1,
                     )
                     if explanations[step["n"]] is not None:
-                        self.assertIn("WHAT IS IT?", slides[2])
-                        self.assertIn("WHY USE IT?", slides[2])
-                    for shape in prs.slides[2].shapes:
+                        self.assertIn("WHAT IS IT?", slides[concept_index])
+                        self.assertIn("WHY USE IT?", slides[concept_index])
+                    for shape in prs.slides[concept_index].shapes:
                         self.assertGreaterEqual(shape.left, 0)
                         self.assertGreaterEqual(shape.top, 0)
                         self.assertLessEqual(shape.left + shape.width, prs.slide_width)
@@ -187,8 +208,8 @@ class ConceptSlidesTest(unittest.TestCase):
                     [shape.text for shape in slide.shapes if shape.has_text_frame]
                     for slide in prs.slides
                 ]
-                self.assertIn("Follow along", texts[3])
-                self.assertIn(detail["title"], texts[4])
+                follow_index = next(i for i, row in enumerate(texts) if "Follow along" in row)
+                self.assertIn(detail["title"], texts[follow_index + 1])
 
     def test_container_template_keeps_hand_edited_slides(self):
         build.CFG.update(solutions="solutions", flag="")

@@ -30,7 +30,7 @@ MAIN = {
     8: ("A TypeScript interface describes the shape of a planet.",
         "Editor hints and type checking catch inconsistent data earlier.",
         "A contract for data", ["Planet interface", "Planet[]", "Checked properties"],
-        "Interfaces check TypeScript at build time, not external data at runtime."),
+        "Interface: compile time. Zod / Ajv: runtime validation. JSON.parse(): parsing only."),
     9: ("filter() creates a new array without the selected planet.",
         "An immutable update makes changes explicit and prepares for signals.",
         "Remove id 2", ["[1, 2, 3]", "filter(id !== 2)", "[1, 3]"],

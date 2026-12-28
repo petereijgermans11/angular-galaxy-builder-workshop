@@ -16,13 +16,15 @@ Inconsistent planet records can confuse the crew.
 
 An interface gives autocomplete and compile errors for typos. The bug shows up in your editor, not in front of the audience.
 
-## What does a TypeScript model guarantee?
+## TypeScript vs runtime validation
 
 `Planet` describes the expected properties and types of a planet. `Planet[]` lets TypeScript check the array and provides editor completion. `PlanetType` narrows the allowed type values; an optional property can be absent.
 
-Interfaces exist at compile time, not at runtime. A response read from JSON or browser storage is not automatically validated just because TypeScript calls it a `Planet`. Validate untrusted data separately when correctness matters.
+**TypeScript interface = compile-time checking.** An interface is erased at runtime. **`JSON.parse()` = parsing, not validation:** it parses JSON syntax but does not validate the resulting value against the `Planet` shape.
 
-Further reading: [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html)
+In a real Angular application, an API response is not guaranteed to match `Planet` just because the response has that TypeScript type. When its structure must be guaranteed, validate external data at runtime, for example with a Zod or Ajv schema, and handle invalid responses explicitly. These libraries are examples, not required dependencies for this step.
+
+Further reading: [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html) · [Zod](https://zod.dev/) · [Ajv](https://ajv.js.org/)
 
 ## Level 1 - Follow along
 
@@ -80,7 +82,7 @@ export class App {
 
 ## Check your understanding
 
-- Explain why a TypeScript interface alone cannot validate a server response.
+- Explain why neither a TypeScript interface nor `JSON.parse()` validates the shape of an API response.
 
 ## Level 2 - Try it yourself
 
