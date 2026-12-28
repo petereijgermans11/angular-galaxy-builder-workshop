@@ -10,6 +10,24 @@ import missions
 
 
 class ConceptSlidesTest(unittest.TestCase):
+    def test_service_explains_writable_signal_encapsulation(self):
+        build.CFG.update(solutions="solutions", slides="slides", flag="")
+        step = build.main_track.STEPS[18]
+        markdown, _ = build.md_for(step)
+        for expected in ("galaxy.planets.set([])", "asReadonly()", "unique id",
+                         "not deep immutability"):
+            self.assertIn(expected, markdown)
+        prs = build.new_prs()
+        build.add_step(prs, step)
+        slide = next(s for s in prs.slides if any(
+            sh.has_text_frame and sh.text == "Why hide the writable signal?" for sh in s.shapes))
+        text = "\n".join(sh.text for sh in slide.shapes if sh.has_text_frame)
+        for expected in ("galaxy.planets.set([])", "asReadonly()", "addPlanet", "does not freeze"):
+            self.assertIn(expected, text)
+        for shape in slide.shapes:
+            self.assertLessEqual(shape.left + shape.width, prs.slide_width)
+            self.assertLessEqual(shape.top + shape.height, prs.slide_height)
+
     def test_step_16_includes_detail_and_parent_template(self):
         build.CFG.update(solutions="solutions", slides="slides", flag="")
         step = build.main_track.STEPS[15]

@@ -24,6 +24,12 @@ In this workshop, `Planets` and `PlanetCreator` normally receive the same root i
 
 `Galaxy` keeps `_planets` private and exposes `planets` via `asReadonly()`. Call `addPlanet()` or `removePlanet()` to change state. Avoid `new Galaxy()` in components: that bypasses DI and creates a separate instance. In older Angular examples you may see `@Injectable({ providedIn: 'root' })` instead.
 
+**Writable example:** if `planets` were public and writable, `galaxy.planets.set([])` would clear the list from any component, even if the service declared the property `readonly`.
+
+**Why not expose a writable signal?** Any component could call `galaxy.planets.set([])` and replace the shared list directly, bypassing `addPlanet()` and `removePlanet()` and any rules they enforce, such as assigning a unique id. This makes changes harder to trace and shared state less predictable.
+
+**What does `asReadonly()` protect?** Components can read `galaxy.planets()` but cannot call `.set()` or `.update()` on the exposed signal. They request changes through the service methods. This is API encapsulation, not deep immutability or a security boundary: do not mutate the returned array or planet objects directly.
+
 Further reading: [Services and DI](https://angular.dev/guide/di/creating-and-using-services) · [Service decorator](https://angular.dev/api/core/Service)
 
 ## Level 1 - Follow along
@@ -140,6 +146,7 @@ export class Planets {
 ## Check your understanding
 
 - Add a planet in the creator; confirm it appears in the planets list.
+- Why should a component call `addPlanet()` instead of `planets.set()`?
 - Explain why `new Galaxy()` would not share the injected state.
 - Refresh the browser: why is this not persistent yet?
 
@@ -153,7 +160,7 @@ Persist the planets in `localStorage` with an `effect()`.
 
 ## Common mistakes
 
-- Exposing the writable signal.
+- Exposing a writable signal: components can bypass service methods and their rules.
 - Creating the service with `new`.
 
 ## Mission result

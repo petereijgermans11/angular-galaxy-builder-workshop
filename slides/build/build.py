@@ -312,6 +312,27 @@ def deep_dive_slide(prs, step):
         bullets(s, detail["slide"], 0.6, 1.9, 12, 22)
 
 
+def readonly_signal_slide(prs):
+    s = base(prs, "Step 19 · state ownership", "Why hide the writable signal?",
+             "A public WritableSignal lets callers bypass service methods and their rules. "
+             "asReadonly prevents set/update through the exposed signal, but does not "
+             "freeze the array or its elements.")
+    text(s, "PUBLIC WRITABLE SIGNAL", 0.65, 1.9, 12, 0.4, 15, CYAN, bold=True)
+    text(s, "galaxy.planets.set([]);  // Any component can clear the list",
+         0.65, 2.3, 12, 0.5, 17, WHITE, font="Courier New")
+    text(s, "This bypasses service methods and their rules, such as assigning IDs.",
+         0.65, 2.85, 12, 0.65, 19, WHITE)
+    text(s, "PRIVATE WRITABLE + PUBLIC READONLY", 0.65, 3.65, 12, 0.4, 15, CYAN, bold=True)
+    text(s, "private readonly _planets = signal<Planet[]>([]);\n"
+            "readonly planets = this._planets.asReadonly();",
+         0.65, 4.1, 12, 0.8, 17, GREEN, font="Courier New")
+    text(s, "Read: galaxy.planets()    Change: galaxy.addPlanet(newPlanet)",
+         0.65, 5.1, 12, 0.5, 17, WHITE, font="Courier New")
+    text(s, "No .set() or .update() on planets. asReadonly() does not freeze "
+            "the returned array or objects: do not mutate them.",
+         0.65, 5.9, 12, 0.9, 17, MUTED)
+
+
 def briefing_slide(prs, step):
     title, problem, metaphor, _, _, _ = mission_for(step)
     s = base(prs, f"Step {step['n']} · mission briefing", title,
@@ -487,6 +508,9 @@ def add_step(prs, step):
     bullets(s, step["follow"], 0.6, 1.9, 12, 22, numbered=True)
 
     deep_dive_slide(prs, step)
+
+    if not CFG["flag"] and n == 19:
+        readonly_signal_slide(prs)
 
     for rel in step["files"]:
         code_slide(prs, step, rel, f"Type this live. Explain why before you type. {step['why']}")
