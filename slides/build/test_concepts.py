@@ -10,6 +10,26 @@ import missions
 
 
 class ConceptSlidesTest(unittest.TestCase):
+    def test_route_parameters_include_router_configuration_and_card_link(self):
+        build.CFG.update(solutions="solutions", slides="slides", flag="")
+        step = build.main_track.STEPS[22]
+        required = ("app.routes.ts", "app.config.ts",
+                    "features/planets/planet-page/planet-page.ts",
+                    "features/planets/planet-page/planet-page.html",
+                    "features/planets/planet-card/planet-card.ts",
+                    "features/planets/planet-card/planet-card.html")
+        for path in required:
+            self.assertIn(path, step["files"])
+        markdown, _ = build.md_for(step)
+        for code in ("path: 'planets/:id'", "provideRouter(routes, withComponentInputBinding())",
+                     "imports: [RouterLink]", '[routerLink]="[\'/planets\', planet().id]"'):
+            self.assertIn(code, markdown)
+        prs = build.new_prs()
+        build.add_step(prs, step)
+        texts = [shape.text for slide in prs.slides for shape in slide.shapes if shape.has_text_frame]
+        for path in required:
+            self.assertIn(path, texts)
+
     def test_routing_includes_app_router_imports(self):
         build.CFG.update(solutions="solutions", slides="slides", flag="")
         step = build.main_track.STEPS[19]

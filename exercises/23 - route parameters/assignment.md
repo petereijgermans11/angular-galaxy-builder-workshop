@@ -30,9 +30,59 @@ Further reading: [Reading route state](https://angular.dev/guide/routing/read-ro
 2. Add `withComponentInputBinding()` to `provideRouter`.
 3. Generate `PlanetPage` with `id = input.required<string>()`.
 4. Find the planet in a `computed()` (the id is a string: use `Number(...)`).
-5. Add a `Page` link (`[routerLink]`) to the planet card.
+5. Import `RouterLink` in `PlanetCard` and add a `Page` link (`[routerLink]`).
 
 Code (added or changed lines are what matters):
+
+`app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+  {
+    path: 'dashboard',
+    title: 'Dashboard',
+    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+  },
+  {
+    path: 'planets',
+    title: 'Planet Explorer',
+    loadComponent: () => import('./features/planets/planets').then((m) => m.Planets),
+  },
+  {
+    path: 'planets/:id',
+    title: 'Planet',
+    loadComponent: () =>
+      import('./features/planets/planet-page/planet-page').then((m) => m.PlanetPage),
+  },
+  {
+    path: 'create',
+    title: 'Create planet',
+    loadComponent: () =>
+      import('./features/planet-creator/planet-creator').then((m) => m.PlanetCreator),
+  },
+  {
+    path: 'discover',
+    title: 'Space discovery',
+    loadComponent: () => import('./features/discovery/discovery').then((m) => m.Discovery),
+  },
+  { path: '**', redirectTo: 'dashboard' },
+];
+```
+
+`app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes, withComponentInputBinding())],
+};
+```
 
 `features/planets/planet-page/planet-page.ts`
 
@@ -72,6 +122,44 @@ export class PlanetPage {
     <p class="muted">There is no planet with id {{ id() }} in your universe.</p>
   </div>
 }
+```
+
+`features/planets/planet-card/planet-card.ts`
+
+```ts
+import { Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { PLANET_EMOJI, Planet } from '../../../core/models/planet.model';
+
+@Component({
+  imports: [RouterLink],
+  selector: 'app-planet-card',
+  templateUrl: './planet-card.html',
+})
+export class PlanetCard {
+  readonly planet = input.required<Planet>();
+  readonly selected = output<Planet>();
+  readonly removed = output<Planet>();
+  protected emoji = PLANET_EMOJI;
+}
+```
+
+`features/planets/planet-card/planet-card.html`
+
+```html
+<article class="planet-card" [class.life]="planet().hasLife">
+  <div class="emoji">{{ emoji[planet().type] }}</div>
+  <h3>{{ planet().name }}</h3>
+  <p>Type: {{ planet().type }}</p>
+  <p>Climate: {{ planet().climate }}</p>
+  <p>Resources: {{ planet().resources }}</p>
+  <p>Life: {{ planet().hasLife ? 'Yes! 👽' : 'None detected' }}</p>
+  <div class="actions">
+    <button class="secondary" (click)="selected.emit(planet())">View</button>
+    <a class="btn secondary" [routerLink]="['/planets', planet().id]">Page</a>
+    <button class="danger" (click)="removed.emit(planet())">Remove</button>
+  </div>
+</article>
 ```
 
 ## Check your understanding
